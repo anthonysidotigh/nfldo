@@ -458,6 +458,24 @@ header{padding-top:16px!important;padding-bottom:16px!important}.top{padding-bot
 .dft td.pl div{min-width:0}.dft td.pl b{display:block;font:600 13.5px/1.15 Barlow,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis}.dft td.pl small{display:block;font:400 11px Barlow,sans-serif;color:var(--mute)}
 .dft tr.tot td{border-top:2px solid #2c4482;color:#cfe0ff}
 .dft td b{font-weight:700}
+
+.dft tr.ir td{background:rgba(255,92,120,.10);box-shadow:inset 0 1px 0 #ff5c78aa,inset 0 -1px 0 #ff5c78aa,inset 0 0 14px #ff5c7855}
+.dft tr.ir td:first-child{box-shadow:inset 2px 0 0 #ff5c78,inset 0 1px 0 #ff5c78aa,inset 0 -1px 0 #ff5c78aa,inset 0 0 14px #ff5c7855}
+.dft tr.ir td:last-child{box-shadow:inset -2px 0 0 #ff5c78,inset 0 1px 0 #ff5c78aa,inset 0 -1px 0 #ff5c78aa,inset 0 0 14px #ff5c7855}
+.dft .irt{color:#ff7a93;font-weight:700}
+
+.dtr{display:grid;grid-template-columns:20px minmax(0,1fr) 56px 58px 58px;gap:4px;align-items:center;padding:8px 2px;text-align:right}
+.dtr>span:nth-child(2){text-align:left}
+.dth span{white-space:nowrap}.dth{font:600 10px Barlow,sans-serif;color:#7f98c6;text-transform:uppercase;border-bottom:1px solid #2c4482;padding:4px 2px}
+.dth .inf{width:13px;height:13px;margin-left:2px;font-size:9px}
+details.dtm{border-bottom:1px solid #1d2f5f}details.dtm>summary{list-style:none;cursor:pointer}details.dtm>summary::-webkit-details-marker{display:none}
+details.dtm>summary>span{font:700 16px Barlow Condensed,sans-serif;color:#e6efff}
+.dtr .rk{font:700 14px Barlow Condensed,sans-serif!important;color:var(--mute)!important;text-align:left}
+.dtr .tn{display:flex;align-items:center;gap:8px;min-width:0;text-align:left}.dtr .tn .av{flex:none}
+.dtr .tt{min-width:0;flex:1}.dtr .tt b{display:block;font:600 14px/1.2 Barlow,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dtr .tt small{display:block;font:400 11px Barlow,sans-serif;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtr .chv{font-style:normal;color:#7f98c6;font-size:12px;transition:transform .15s;flex:none}details.dtm[open]>summary .chv{transform:rotate(90deg)}
+details.dtm>summary>span.hi{color:var(--good)}details.dtm>summary>span.lo{color:var(--bad)}
+.dbody{padding:2px 0 10px}
 </style>
 </head>
 <body>
@@ -675,32 +693,34 @@ async function loadDraftBoard(L0){const box=$("#dft");if(!box)return;
   if(!d){msg("No draft found for this season yet.");return}
   const picks=((await get(`/draft/${d.draft_id}/picks`))||[]).filter(x=>x&&x.player_id);if(!picks.length){msg("The draft hasn’t happened yet.");return}
   await players().catch(()=>{});if(S.L!==L0)return;
-  const season=String(L0.season),sc=L0.scoring_settings||null,mw=Math.max(1,Math.min(18,(L0.settings.playoff_week_start||15)-1)),weeks=S.played.slice(),wp=weeks.length,n=S.T.length||picks.length;
+  const season=String(L0.season),sc=L0.scoring_settings||null,weeks=S.played.slice(),wp=weeks.length,n=S.T.length||picks.length;
   if(!wp){msg("The season hasn’t started yet, so there’s nothing to compare.");return}
   const posOf=x=>{const q=PL&&PL[x.player_id],ps=(q&&q.position)||(x.metadata&&x.metadata.position)||"";return ps==="DST"?"DEF":ps},POS=[...new Set(picks.map(posOf).filter(x=>LPOS.includes(x)))];
-  const act={},proj={};
-  await dpool(POS.flatMap(pos=>weeks.map(w=>async()=>{try{(await loadWeekRaw(season,pos,w)).forEach(o=>{act[o.id]=(act[o.id]||0)+dscore(o.st,sc)})}catch(e){}})),10);
-  let mode="season";
-  await Promise.all(POS.map(async pos=>{try{lrows(await sget(`/projections/nfl/${season}?season_type=regular&position[]=${pos}&order_by=pts_ppr`)).forEach(o=>{if(o&&o.stats&&o.player_id!=null){const v=dscore(o.stats,sc);if(v>0&&!(String(o.player_id) in proj&&proj[String(o.player_id)]>=v))proj[String(o.player_id)]=v}})}catch(e){}}));
-  if(!Object.keys(proj).length){mode="weekly";await dpool(POS.flatMap(pos=>weeks.map(w=>async()=>{try{lrows(await sget(`/projections/nfl/${season}/${w}?season_type=regular&position[]=${pos}&order_by=pts_ppr`)).forEach(o=>{if(o&&o.stats&&o.player_id!=null)proj[String(o.player_id)]=(proj[String(o.player_id)]||0)+dscore(o.stats,sc)})}catch(e){}})),10)}
+  const act={},proj={},gp={};
+  await dpool(POS.flatMap(pos=>weeks.map(w=>async()=>{try{(await loadWeekRaw(season,pos,w)).forEach(o=>{act[o.id]=(act[o.id]||0)+dscore(o.st,sc);gp[o.id]=(gp[o.id]||0)+1})}catch(e){}})),10);
+  /* Projected to date = Sleeper's own weekly projection for each week played (the same "Proj" the app shows week by week).
+     If weekly projections aren't available, fall back to the full-season projection split over 17 games. */
+  let mode="weekly";
+  await dpool(POS.flatMap(pos=>weeks.map(w=>async()=>{try{lrows(await sget(`/projections/nfl/${season}/${w}?season_type=regular&position[]=${pos}`)).forEach(o=>{if(o&&o.stats&&o.player_id!=null){const v=dscore(o.stats,sc);if(v>0)proj[String(o.player_id)]=(proj[String(o.player_id)]||0)+v}})}catch(e){}})),10);
+  if(Object.keys(proj).length<3){mode="season";for(const k in proj)delete proj[k];
+   await Promise.all(POS.map(async pos=>{try{lrows(await sget(`/projections/nfl/${season}?season_type=regular&position[]=${pos}`)).forEach(o=>{if(o&&o.stats&&o.player_id!=null){const v=dscore(o.stats,sc),id=String(o.player_id);if(v>0&&!(id in proj&&proj[id]>=v))proj[id]=v}})}catch(e){}}))}
   if(S.L!==L0||!$("#dft"))return;
-  const rows=picks.map(x=>{const id=String(x.player_id),pa=act[id]||0,has=id in proj,pr=has?(mode==="season"?proj[id]/mw*wp:proj[id]):null,q=PL&&PL[id]||{};
-   return{id,rid:x.roster_id,rd:x.round,pk:((x.pick_no-1)%n)+1,pos:posOf(x),team:sab((q.team||(x.metadata&&x.metadata.team)||"")),name:q.full_name||((q.first_name||(x.metadata&&x.metadata.first_name)||"")+" "+(q.last_name||(x.metadata&&x.metadata.last_name)||"")).trim()||id,pr,pa,df:has?pa-pr:null}});
-  const per=mode==="season"?`Sleeper’s full-season projection ÷ ${mw} match weeks, × ${wp} ${wp==1?"week":"weeks"} played so far.`:`The sum of Sleeper’s weekly projections for the ${wp} ${wp==1?"week":"weeks"} played so far.`;
+  const rows=picks.map(x=>{const id=String(x.player_id),pa=act[id]||0,has=id in proj,pr=has?(mode==="season"?proj[id]/17*(gp[id]||0):proj[id]):null,q=PL&&PL[id]||{};
+   return{id,ir:["IR","PUP"].includes(q.injury_status)||q.status==="Injured Reserve",rid:x.roster_id,rd:x.round,pk:((x.pick_no-1)%n)+1,pos:posOf(x),team:sab((q.team||(x.metadata&&x.metadata.team)||"")),name:q.full_name||((q.first_name||(x.metadata&&x.metadata.first_name)||"")+" "+(q.last_name||(x.metadata&&x.metadata.last_name)||"")).trim()||id,pr,pa,df:has?pa-pr:null}});
+  const per=mode==="season"?`Sleeper’s full-season projection ÷ 17 games, × the games the player has played so far (weekly projections weren’t available).`:`The sum of Sleeper’s own weekly projections for the ${wp} ${wp==1?"week":"weeks"} played so far, the same “Proj” you see week by week in the Sleeper app.`;
   LINFO.dproj=["Projected (to date)",per+" This is how many points the player should have scored by now."];
   LINFO.dact=["Actual","The player’s real fantasy points this season in your league’s scoring, over the same "+wp+" "+(wp==1?"week":"weeks")+"."];
   LINFO.dnet=["+/−","Actual minus projected. Green means the player has outscored what was expected so far; red means he’s fallen short. Players are listed best to worst."];
   const teams=S.T.filter(t=>rows.some(r=>r.rid==t.id));if(!teams.length){msg("Couldn’t match the draft picks to teams.");return}
-  let cur=teams[0].id;const fx=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1),cl=v=>v==null?"":v>0?"hi":v<0?"lo":"";
-  const draw=()=>{const mine=rows.filter(r=>r.rid==cur).sort((a,b)=>(a.df==null)-(b.df==null)||(b.df??0)-(a.df??0)||a.rd-b.rd||a.pk-b.pk),ok=mine.filter(r=>r.df!=null),tp=ok.reduce((a,r)=>a+r.pr,0),ta=ok.reduce((a,r)=>a+r.pa,0),t=S.T.find(x=>x.id==cur);
-   $("#dft").innerHTML=`<div class="years tabs dtabs" id="dtt" role="tablist" aria-label="Teams">${teams.map(x=>`<button type="button" role="tab" data-r="${x.id}" aria-pressed="${x.id==cur}" title="${esc(x.mgr||x.name)}">${esc(x.name)}</button>`).join("")}</div>
-   <div class="card dfc"><div class="dfh">${av(t)}<div><b>${esc(t.name)}</b><small>${esc(t.mgr||"")} · ${mine.length} ${mine.length==1?"pick":"picks"}</small></div><div class="dfn ${cl(ta-tp)}"><b>${fx(ta-tp)}</b><span>net</span></div></div>
-   <table class="dft" data-l="1"><colgroup><col style="width:36px"><col><col style="width:58px"><col style="width:58px"><col style="width:58px"></colgroup><thead><tr><th>Pick</th><th>Player</th><th>Proj${linf("dproj")}</th><th>Actual${linf("dact")}</th><th>+/−${linf("dnet")}</th></tr></thead><tbody>
-   ${mine.map(r=>`<tr><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="pl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}
-   <tr class="tot"><td colspan="2">Team total</td><td>${tp.toFixed(1)}</td><td>${ta.toFixed(1)}</td><td class="${cl(ta-tp)}"><b>${fx(ta-tp)}</b></td></tr></tbody></table></div>
-   <p class="note" style="margin-top:8px">Projected = ${per} Players with no projection show “–” and are left out of the totals. Points are in your league’s scoring.</p>`;
-   $("#dtt").onclick=e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.r||b.dataset.r;draw()}}};
-  draw()}catch(e){msg("Couldn’t load the draft right now ("+esc(e.message)+").")}}
+  const fx=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1),cl=v=>v==null?"":v>0?"hi":v<0?"lo":"",
+   board=teams.map(t=>{const mine=rows.filter(r=>r.rid==t.id).sort((a,b)=>(a.df==null)-(b.df==null)||(b.df??0)-(a.df??0)||a.rd-b.rd||a.pk-b.pk),ok=mine.filter(r=>r.df!=null),tp=ok.reduce((a,r)=>a+r.pr,0),ta=ok.reduce((a,r)=>a+r.pa,0);return{t,mine,tp,ta,net:ta-tp}}).sort((a,b)=>b.net-a.net),
+   roster=m=>`<table class="dft" data-l="1"><colgroup><col style="width:36px"><col><col style="width:58px"><col style="width:58px"><col style="width:58px"></colgroup><thead><tr><th>Pick</th><th>Player</th><th>Proj</th><th>Actual</th><th>+/−</th></tr></thead><tbody>
+   ${m.map(r=>`<tr class="${r.ir?"ir":""}"><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="pl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}${r.ir?' · <span class="irt">IR</span>':""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}</tbody></table>`;
+  $("#dft").innerHTML=`<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· ${board.length} teams · ${esc(board[0].t.name)} leads at ${fx(board[0].net)}</span></summary><div style="margin-top:10px">
+   <div class="dtr dth"><span></span><span>Team</span><span>Proj${linf("dproj")}</span><span>Actual${linf("dact")}</span><span>+/−${linf("dnet")}</span></div>
+   ${board.map((x,i)=>`<details class="dtm"><summary class="dtr"><span class="rk">${i+1}</span><span class="tn">${av(x.t)}<span class="tt"><b>${esc(x.t.name)}</b><small>${esc(x.t.mgr||"")}</small></span><i class="chv">▸</i></span><span>${x.tp.toFixed(1)}</span><span>${x.ta.toFixed(1)}</span><span class="${cl(x.net)}"><b>${fx(x.net)}</b></span></summary><div class="dbody">${roster(x.mine)}</div></details>`).join("")}
+   <p class="note" style="margin-top:10px">Teams are ranked by total +/−, which is actual points minus projected points to date for every player drafted. Tap a team to see its drafted roster, best performer first. Projected = ${per} Players with no projection show “–” and are left out of the totals. A red glow marks a player who is now on injured reserve. Points are in your league’s scoring.</p></div></details>`;
+  }catch(e){msg("Couldn’t load the draft right now ("+esc(e.message)+").")}}
 async function loadSeasonTrades(L0){const id=L0.league_id;let tx=[];
  try{tx=(await Promise.all(Array.from({length:18},(_,i)=>get(`/league/${id}/transactions/${i+1}`).catch(()=>[])))).flat().filter(x=>x&&x.type==="trade"&&x.status==="complete")}catch(e){}
  await players().catch(()=>{});if(S.L!==L0||!$("#trl"))return;
