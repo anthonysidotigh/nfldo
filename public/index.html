@@ -476,6 +476,11 @@ details.dtm>summary>span{font:700 16px Barlow Condensed,sans-serif;color:#e6efff
 .dtr .chv{font-style:normal;color:#7f98c6;font-size:12px;transition:transform .15s;flex:none}details.dtm[open]>summary .chv{transform:rotate(90deg)}
 details.dtm>summary>span.hi{color:var(--good)}details.dtm>summary>span.lo{color:var(--bad)}
 .dbody{padding:2px 0 10px}
+
+.dft tr.off td{background:rgba(255,200,60,.09);box-shadow:inset 0 1px 0 #ffc83caa,inset 0 -1px 0 #ffc83caa,inset 0 0 14px #ffc83c55}
+.dft tr.off td:first-child{box-shadow:inset 2px 0 0 #ffc83c,inset 0 1px 0 #ffc83caa,inset 0 -1px 0 #ffc83caa,inset 0 0 14px #ffc83c55}
+.dft tr.off td:last-child{box-shadow:inset -2px 0 0 #ffc83c,inset 0 1px 0 #ffc83caa,inset 0 -1px 0 #ffc83caa,inset 0 0 14px #ffc83c55}
+.dft .oft{color:#ffd166;font-weight:700}
 </style>
 </head>
 <body>
@@ -705,8 +710,9 @@ async function loadDraftBoard(L0){const box=$("#dft");if(!box)return;
   if(Object.keys(proj).length<3){mode="season";for(const k in proj)delete proj[k];
    await Promise.all(POS.map(async pos=>{try{lrows(await sget(`/projections/nfl/${season}?season_type=regular&position[]=${pos}`)).forEach(o=>{if(o&&o.stats&&o.player_id!=null){const v=dscore(o.stats,sc),id=String(o.player_id);if(v>0&&!(id in proj&&proj[id]>=v))proj[id]=v}})}catch(e){}}))}
   if(S.L!==L0||!$("#dft"))return;
+  const own={};S.T.forEach(t=>{(t.roster&&t.roster.players||[]).forEach(id=>{own[String(id)]=t})});const haveRosters=S.T.some(t=>t.roster&&Array.isArray(t.roster.players)&&t.roster.players.length);
   const rows=picks.map(x=>{const id=String(x.player_id),pa=act[id]||0,has=id in proj,pr=has?(mode==="season"?proj[id]/17*(gp[id]||0):proj[id]):null,q=PL&&PL[id]||{};
-   return{id,ir:["IR","PUP"].includes(q.injury_status)||q.status==="Injured Reserve",rid:x.roster_id,rd:x.round,pk:((x.pick_no-1)%n)+1,pos:posOf(x),team:sab((q.team||(x.metadata&&x.metadata.team)||"")),name:q.full_name||((q.first_name||(x.metadata&&x.metadata.first_name)||"")+" "+(q.last_name||(x.metadata&&x.metadata.last_name)||"")).trim()||id,pr,pa,df:has?pa-pr:null}});
+   const mineNow=own[id]&&own[id].id==x.roster_id,off=haveRosters&&!mineNow,where=off?(own[id]?"Now on "+own[id].name:"Not on any roster"):"";return{id,off,where,ir:!off&&(["IR","PUP"].includes(q.injury_status)||q.status==="Injured Reserve"),rid:x.roster_id,rd:x.round,pk:((x.pick_no-1)%n)+1,pos:posOf(x),team:sab((q.team||(x.metadata&&x.metadata.team)||"")),name:q.full_name||((q.first_name||(x.metadata&&x.metadata.first_name)||"")+" "+(q.last_name||(x.metadata&&x.metadata.last_name)||"")).trim()||id,pr,pa,df:has?pa-pr:null}});
   const per=mode==="season"?`Sleeper’s full-season projection ÷ 17 games, × the games the player has played so far (weekly projections weren’t available).`:`The sum of Sleeper’s own weekly projections for the ${wp} ${wp==1?"week":"weeks"} played so far, the same “Proj” you see week by week in the Sleeper app.`;
   LINFO.dproj=["Projected (to date)",per+" This is how many points the player should have scored by now."];
   LINFO.dact=["Actual","The player’s real fantasy points this season in your league’s scoring, over the same "+wp+" "+(wp==1?"week":"weeks")+"."];
@@ -715,11 +721,11 @@ async function loadDraftBoard(L0){const box=$("#dft");if(!box)return;
   const fx=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1),cl=v=>v==null?"":v>0?"hi":v<0?"lo":"",
    board=teams.map(t=>{const mine=rows.filter(r=>r.rid==t.id).sort((a,b)=>(a.df==null)-(b.df==null)||(b.df??0)-(a.df??0)||a.rd-b.rd||a.pk-b.pk),ok=mine.filter(r=>r.df!=null),tp=ok.reduce((a,r)=>a+r.pr,0),ta=ok.reduce((a,r)=>a+r.pa,0);return{t,mine,tp,ta,net:ta-tp}}).sort((a,b)=>b.net-a.net),
    roster=m=>`<table class="dft" data-l="1"><colgroup><col style="width:36px"><col><col style="width:58px"><col style="width:58px"><col style="width:58px"></colgroup><thead><tr><th>Pick</th><th>Player</th><th>Proj</th><th>Actual</th><th>+/−</th></tr></thead><tbody>
-   ${m.map(r=>`<tr class="${r.ir?"ir":""}"><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="dpl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}${r.ir?' · <span class="irt">IR</span>':""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}</tbody></table>`;
+   ${m.map(r=>`<tr class="${r.off?"off":r.ir?"ir":""}"${r.off?` title="${esc(r.where)}"`:""}><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="dpl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}${r.off?' · <span class="oft">Off</span>':r.ir?' · <span class="irt">IR</span>':""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}</tbody></table>`;
   $("#dft").innerHTML=`<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· ${board.length} teams · ${esc(board[0].t.name)} leads at ${fx(board[0].net)}</span></summary><div style="margin-top:10px">
    <div class="dtr dth"><span></span><span>Team</span><span>Proj${linf("dproj")}</span><span>Actual${linf("dact")}</span><span>+/−${linf("dnet")}</span></div>
    ${board.map((x,i)=>`<details class="dtm"><summary class="dtr"><span class="rk">${i+1}</span><span class="tn">${av(x.t)}<span class="tt"><b>${esc(x.t.name)}</b><small>${esc(x.t.mgr||"")}</small></span><i class="chv">▸</i></span><span>${x.tp.toFixed(1)}</span><span>${x.ta.toFixed(1)}</span><span class="${cl(x.net)}"><b>${fx(x.net)}</b></span></summary><div class="dbody">${roster(x.mine)}</div></details>`).join("")}
-   <p class="note" style="margin-top:10px">Teams are ranked by total +/−, which is actual points minus projected points to date for every player drafted. Tap a team to see its drafted roster, best performer first. Projected = ${per} Players with no projection show “–” and are left out of the totals. A red glow marks a player who is now on injured reserve. Points are in your league’s scoring.</p></div></details>`;
+   <p class="note" style="margin-top:10px">Teams are ranked by total +/−, which is actual points minus projected points to date for every player drafted. Tap a team to see its drafted roster, best performer first. Projected = ${per} Players with no projection show “–” and are left out of the totals. A red glow marks a player now on injured reserve. A yellow glow and an “Off” tag mark a player who is no longer on that team’s roster (traded away or dropped). Points are in your league’s scoring.</p></div></details>`;
   }catch(e){msg("Couldn’t load the draft right now ("+esc(e.message)+").")}}
 async function loadSeasonTrades(L0){const id=L0.league_id;let tx=[];
  try{tx=(await Promise.all(Array.from({length:18},(_,i)=>get(`/league/${id}/transactions/${i+1}`).catch(()=>[])))).flat().filter(x=>x&&x.type==="trade"&&x.status==="complete")}catch(e){}
