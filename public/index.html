@@ -360,6 +360,55 @@ header{padding-top:16px!important;padding-bottom:16px!important}.top{padding-bot
 .gD,.gF{--g1:linear-gradient(135deg,#ffc0cd,#ff7a93 45%,#e0334f);--g2:#661a2e;--g3:#b02a47;--gs:#ff7a93aa}
 .trw{margin:6px 0 2px;padding:7px 10px;border-radius:9px;background:#0d1b4099;border:1px solid var(--line);font-size:13px;color:var(--ink)}.trw span{color:var(--mute);font-size:11.5px;display:block;margin-top:1px}
 .trnote{margin:8px 0 12px}.trnote a{color:#8fb0ee}
+/* Player Lab */
+.years button.labtab{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px}
+.years button.labtab svg{width:17px;height:17px;display:block}
+.lock{max-width:380px;margin:40px auto;text-align:center}
+.lock .ic{font-size:34px;line-height:1;margin-bottom:6px}
+.lock form{display:flex;gap:8px;margin-top:14px}
+.lock input,.lsearch input{flex:1;min-width:0;background:#0b1736;border:1px solid #2c4482;color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px}
+.lock button,.ladd,.lx{background:#12214a;color:#cfe0ff;border:1px solid #2c4482;border-radius:999px;padding:8px 16px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.lock button:hover,.ladd:hover,.lx:hover{background:#1b3370}
+.lock button,.ladd,.lx,.lres button{color:#cfe0ff!important}
+.lock .bad{color:var(--bad);min-height:18px;font-size:13px;margin-top:8px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
+.lgrid .card{margin-bottom:0}
+.lc{min-width:0}
+.lhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lhd .ph{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#0b1736;flex:none}
+.lhd .t{min-width:0;flex:1}.lhd b{display:block;font:700 22px/1.1 Barlow Condensed,sans-serif}.lhd small{color:var(--mute);font-size:13px}
+.lx{padding:4px 10px;font-size:13px;flex:none}
+.lst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.lst div{background:#0b1736;border:1px solid #223562;border-radius:8px;padding:6px 4px;text-align:center}
+.lst b{display:block;font:700 20px/1.1 Barlow Condensed,sans-serif}.lst span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.lh4{font:700 13px Barlow,sans-serif;color:#7f98c6;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.ngh{font-size:14px;margin-bottom:8px}.ngh b{color:#fff}
+.ngt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.ngt div{background:#0b1736;border:1px solid #223562;border-radius:8px;padding:6px 6px;text-align:center}
+.ngt b{display:block;font:700 18px/1.15 Barlow Condensed,sans-serif}.ngt span{font-size:11px;color:var(--mute)}
+.ngt .e b{color:var(--good)}.ngt .h b{color:var(--bad)}
+.dw{display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;align-items:center;font-size:13px}
+.dw .w{color:var(--mute)}
+.dw .b{height:8px;border-radius:4px;background:#1a2c5c;position:relative;min-width:0}
+.dw .b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#2f9bff,#2de2e6)}
+.dw .v{font:700 15px Barlow Condensed,sans-serif;text-align:right}
+.dw .tp{grid-column:2 / 4;color:var(--mute);font-size:11.5px;margin:0 0 6px}
+.glt{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.glt th,.glt td{padding:5px 3px!important;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.glt th{font-size:11px!important;color:#7f98c6}
+.glt th:first-child,.glt td:first-child{width:30px;text-align:left}
+.glt th:nth-child(2),.glt td:nth-child(2){width:44px;text-align:left}
+.glt th:nth-child(3),.glt td:nth-child(3){width:46px;font-weight:700;color:#fff}
+.glt tr.tot td{border-top:1px solid #2c4482;font-weight:700;color:#cfe0ff}
+.glt tr.off td{color:#5f7399}
+.glt td.hi{color:var(--good)}
+.lsearch{position:relative}
+.lres{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.lres button{display:flex;align-items:center;gap:10px;text-align:left;background:#12214a;color:#e6efff;border:1px solid #223562;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.lres button:hover{background:#1b3370}.lres .ph{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#0b1736}
+.lres small{color:var(--mute);margin-left:auto;font-size:12px}
+.lfoot{text-align:center;margin-top:14px}
+@media(max-width:700px){.lst b{font-size:18px}.glt{font-size:12px}.glt th,.glt td{padding:5px 2px!important}.lhd b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -597,8 +646,8 @@ const DEFAULT_LEAGUE="1375130186369994752";
   await discoverOlder(by);
   const yrs=Object.keys(by).sort().reverse();if(!yrs.length)throw new Error("League not found.");
   const box=$("#s");let cur=yrs[0];
-  box.innerHTML=`<button type="button" data-y="all" aria-pressed="false">All time</button>`+yrs.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y==cur}">${y}</button>`).join("");
-  const go=async y=>{cur=y;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.y==y));if(y==="all"){await showAllTime(by,yrs);return}$(".layout").classList.remove("noaside");$("#feed").hidden=false;const l=by[y];$("#ttl").textContent=l.name;$(".sub").textContent=l.season+" season · League insights powered by Sleeper";document.title=l.name+" · NFLDO";S.rsel=undefined;await loadLeague(l)};
+  box.innerHTML=`<button type="button" class="labtab" data-y="lab" aria-pressed="false" title="Player lab" aria-label="Player lab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c0-4.6 3.7-7.6 8.2-7.6s8.2 3 8.2 7.6z"/></svg></button><button type="button" data-y="all" aria-pressed="false">All time</button>`+yrs.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y==cur}">${y}</button>`).join("");
+  const go=async y=>{cur=y;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.y==y));if(y==="all"){await showAllTime(by,yrs);return}if(y==="lab"){await showLab(by[yrs[0]]);return}$(".layout").classList.remove("noaside");$("#feed").hidden=false;const l=by[y];$("#ttl").textContent=l.name;$(".sub").textContent=l.season+" season · League insights powered by Sleeper";document.title=l.name+" · NFLDO";S.rsel=undefined;await loadLeague(l)};
   box.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.y!=cur)go(b.dataset.y)};await go(cur)}
  catch(e){busy("Couldn’t load the NFLDO league ("+esc(e.message)+").")}})();
 
@@ -854,6 +903,77 @@ function renderAllTime(rows){const A=aggregateAT(rows),P=A.list,miss=A.miss,mk=p
  app.innerHTML=sec("cabinet","Trophy cabinet",cab+missNote,"Hall of champions")+sec("toilet","Toilet bowl cabinet",tcab,"Hall of shame")+sec("alltime","All-time standings",tbl,"Every season")+sec("attrades","Trade ledger",'<div id="attr"><div class="msg">Counting the deals…</div></div>',"Season on season")+sec("athall","All-time Hall of fame &amp; shame",'<div id="athf"><div class="msg">Digging through every season…</div></div>',"Fun with numbers");
  const A_=A;loadATExtra(rows).then(ex=>{if($("#athf"))drawATHall(rows,ex,A_)}).catch(()=>{const e=$("#athf");if(e)e.innerHTML='<div class="msg">Couldn’t load the all-time fun stats right now.</div>'});
  $("#jump").innerHTML='<a class="tab" href="#cabinet">Trophy cabinet</a><a class="tab" href="#toilet">Toilet bowl</a><a class="tab" href="#alltime">All-time standings</a><a class="tab" href="#attrades">Trade ledger</a><a class="tab" href="#athall">All-time fun</a>'}
+/* ===== Player Lab: locked compare tool ===== */
+const LAB={slots:[null,null],ctx:null,tok:0,unlocked:false};
+const LABPW="password",LCOLS={
+ QB:[{h:"Cmp/Att",k:["pass_cmp","pass_att"],s:"/"},{h:"Yds",k:["pass_yd"]},{h:"TD",k:["pass_td"]},{h:"Int",k:["pass_int"]},{h:"Rush",k:["rush_yd"]},{h:"R TD",k:["rush_td"]}],
+ RB:[{h:"Att",k:["rush_att"]},{h:"Yds",k:["rush_yd"]},{h:"TD",k:["rush_td"]},{h:"Tgt",k:["rec_tgt"]},{h:"Rec",k:["rec"]},{h:"Rec Yd",k:["rec_yd"]},{h:"R TD",k:["rec_td"]}],
+ WR:[{h:"Tgt",k:["rec_tgt"]},{h:"Rec",k:["rec"]},{h:"Yds",k:["rec_yd"]},{h:"TD",k:["rec_td"]},{h:"Rush",k:["rush_yd"]}],
+ K:[{h:"FG",k:["fgm","fga"],s:"/"},{h:"XP",k:["xpm","xpa"],s:"/"}],
+ DEF:[{h:"Sack",k:["sack"]},{h:"Int",k:["int"]},{h:"Fum Rec",k:["fum_rec"]},{h:"TD",k:["def_td"]},{h:"Pts Alw",k:["pts_allow"]}]};
+LCOLS.TE=LCOLS.WR;
+const LPOS=["QB","RB","WR","TE","K","DEF"],lsx=n=>n==null||isNaN(n)?"–":n.toFixed(1),lrd=n=>n==null?"–":n.toFixed(2),
+ lord=n=>{const v=n%100,s=["th","st","nd","rd"];return n+(s[(v-20)%10]||s[v]||s[0])};
+async function sget(path){try{const r=await fetch("https://api.sleeper.com"+path);if(r.ok)return r.json()}catch(e){}const r=await fetch("https://api.sleeper.app"+path);if(!r.ok)throw new Error("Sleeper returned "+r.status);return r.json()}
+const LC={log:{},def:{},sb:{}};
+function lscore(st){const sc=LAB.ctx.scoring;if(sc){let v=0,any=false;for(const k in sc)if(typeof st[k]==="number"){v+=st[k]*sc[k];any=true}if(any)return v}return typeof st.pts_ppr==="number"?st.pts_ppr:(st.pts_half_ppr??st.pts_std??0)}
+function lrows(x){return Array.isArray(x)?x:x&&typeof x==="object"?Object.values(x):[]}
+function loadLog(id){const c=LAB.ctx,k=c.season+":"+id;return LC.log[k]||(LC.log[k]=sget(`/stats/nfl/player/${id}?season_type=regular&season=${c.season}&grouping=week`).then(j=>{const o={};lrows(j).forEach(e=>{if(!e||!e.stats)return;const w=+e.week;if(w)o[w]={w,opp:sab(e.opponent||""),team:e.team,st:e.stats,pts:lscore(e.stats)}});return o}))}
+function loadDefWeek(pos,w){const c=LAB.ctx,k=c.season+":"+pos+":"+w;return LC.def[k]||(LC.def[k]=sget(`/stats/nfl/${c.season}/${w}?season_type=regular&position[]=${pos}&order_by=pts_ppr`).then(j=>{const m={};lrows(j).forEach(o=>{if(!o||!o.stats||!o.opponent)return;const opp=sab(o.opponent),p=lscore(o.stats),r=m[opp]||(m[opp]={tot:0,n:0,top:null,team:sab(o.team||"")});r.tot+=p;r.n++;if(!r.top||p>r.top.pts)r.top={id:o.player_id,pts:p}});return m}))}
+function loadScoreboard(w){return LC.sb[w]||(LC.sb[w]=jget(ESP+`/scoreboard?week=${w}&seasontype=2`).then(sb=>(sb.events||[]).map(e=>{const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway=="home"),a=c.competitors.find(x=>x.homeAway=="away");return{state:e.status.type.state,date:Date.parse(e.date),h:sab(h.team.abbreviation),a:sab(a.team.abbreviation)}})).catch(()=>[]))}
+async function nextGame(team){if(!team)return null;const c=LAB.ctx;for(let w=c.week;w<=Math.min(18,c.week+2);w++){const ev=(await loadScoreboard(w)).find(g=>g.h===team||g.a===team);if(ev&&ev.state!=="post")return{w,opp:ev.h===team?ev.a:ev.h,home:ev.h===team,date:ev.date,state:ev.state}}return null}
+async function defVsPos(pos,opp){const c=LAB.ctx,weeks=[];for(let w=1;w<=Math.min(18,c.week);w++){if(w===c.week){const g=(await loadScoreboard(w)).find(g=>g.h===opp||g.a===opp);if(!g||g.state!=="post")continue}weeks.push(w)}
+ const per=await Promise.all(weeks.map(w=>loadDefWeek(pos,w).then(m=>({w,m}))));
+ const sum={},cnt={};per.forEach(({m})=>{for(const t in m){sum[t]=(sum[t]||0)+m[t].tot;cnt[t]=(cnt[t]||0)+1}});
+ const avgs=Object.keys(sum).map(t=>({t,a:sum[t]/cnt[t]})).sort((a,b)=>b.a-a.a),idx=avgs.findIndex(x=>x.t===opp),lg=avgs.length?avgs.reduce((a,b)=>a+b.a,0)/avgs.length:null;
+ const rows=per.filter(({m})=>m[opp]).map(({w,m})=>({w,tot:m[opp].tot,vs:m[opp].team,top:m[opp].top}));
+ return{rows,avg:cnt[opp]?sum[opp]/cnt[opp]:null,rank:idx>=0?idx+1:null,of:avgs.length,lg}}
+const lname=id=>{const q=PL&&PL[id];return q?((q.first_name||"")[0]?q.first_name[0]+". ":"")+(q.last_name||q.full_name||id):String(id)};
+function logHtml(pos,log){const cols=LCOLS[pos]||LCOLS.WR,c=LAB.ctx,mxp=Math.max(0,...Object.keys(log).map(Number)),last=Math.min(18,Math.max(mxp,c.week-1)),ws=[];for(let w=1;w<=last;w++)ws.push(w);
+ const played=ws.filter(w=>log[w]);if(!played.length)return'<div class="msg" style="padding:14px">No games logged yet this season.</div>';
+ const fmt=(k,s,sep)=>k.map(x=>Math.round(s[x]||0)).join(sep||"");
+ const body=ws.map(w=>{const g=log[w];return g?`<tr><td>${w}</td><td>${esc(g.opp||"")}</td><td>${lrd(g.pts)}</td>${cols.map(cl=>`<td>${fmt(cl.k,g.st,cl.s)}</td>`).join("")}</tr>`:`<tr class="off"><td>${w}</td><td colspan="${cols.length+2}">Bye / did not play</td></tr>`}).join("");
+ const tot=cols.map(cl=>cl.k.map(x=>Math.round(played.reduce((a,w)=>a+(log[w].st[x]||0),0))).join(cl.s||"")),pt=played.reduce((a,w)=>a+log[w].pts,0);
+ return`<table class="glt" data-l="1"><thead><tr><th>Wk</th><th>Opp</th><th>Pts</th>${cols.map(cl=>`<th>${cl.h}</th>`).join("")}</tr></thead><tbody>${body}<tr class="tot"><td colspan="2">Total</td><td>${lrd(pt)}</td>${tot.map(v=>`<td>${v}</td>`).join("")}</tr></tbody></table>`}
+function statsHtml(log){const c=LAB.ctx,ws=Object.keys(log).map(Number).filter(w=>w<=Math.min(18,c.week)).sort((a,b)=>a-b),pts=ws.map(w=>log[w].pts),n=pts.length,tot=pts.reduce((a,b)=>a+b,0),l3=pts.slice(-3);
+ return`<div class="lst"><div><b>${n}</b><span>Games</span></div><div><b>${lsx(tot)}</b><span>Total</span></div><div><b>${n?lsx(tot/n):"–"}</b><span>Avg</span></div><div><b>${l3.length?lsx(l3.reduce((a,b)=>a+b,0)/l3.length):"–"}</b><span>Last 3</span></div></div>`}
+function matchupHtml(pos,team,ng,d){if(!team)return'<p class="note">This player isn’t on an NFL team right now, so there’s no next game.</p>';
+ if(!ng)return'<p class="note">No upcoming game found in the next few weeks (bye week or season over).</p>';
+ const when=new Date(ng.date).toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),pl=pos==="DEF"?"defences":pos+"s";
+ const head=`<div class="ngh"><b>Week ${ng.w}</b> · ${ng.home?"vs":"at"} <b>${esc(ng.opp)}</b> · ${esc(when)}${ng.state==="in"?" · <b>live now</b>":""}</div>`;
+ if(!d||!d.rows.length)return head+`<p class="note">No past games found for ${esc(ng.opp)} to compare yet.</p>`;
+ const diff=d.lg!=null&&d.avg!=null?d.avg-d.lg:null,easy=d.rank&&d.of?d.rank<=d.of/3:false,hard=d.rank&&d.of?d.rank>d.of*2/3:false,mx=Math.max(...d.rows.map(r=>r.tot),1);
+ return head+`<div class="ngt"><div class="${easy?"e":hard?"h":""}"><b>${d.rank?lord(d.rank):"–"}${d.of?` / ${d.of}`:""}</b><span>${d.rank?"most pts allowed to "+pl:"rank"}</span></div><div><b>${lsx(d.avg)}</b><span>avg allowed per game</span></div><div class="${diff>0?"e":diff<0?"h":""}"><b>${diff==null?"–":(diff>0?"+":"")+diff.toFixed(1)}</b><span>vs league avg (${lsx(d.lg)})</span></div></div>
+ <div class="dw">${d.rows.map(r=>`<span class="w">Wk ${r.w}</span><span class="b"><i style="width:${Math.max(3,r.tot/mx*100)}%"></i></span><span class="v">${lsx(r.tot)}</span><span class="tp">vs ${esc(r.vs||"?")} · best: ${r.top?esc(lname(r.top.id))+" "+lsx(r.top.pts):"–"}</span>`).join("")}</div>
+ <p class="note" style="margin-top:6px">Total fantasy points all ${pl} scored against ${esc(ng.opp)} each week, in your league’s scoring.</p>`}
+function labCards(){const g=$("#lgrid");if(!g)return;g.innerHTML=LAB.slots.map((id,i)=>id?`<div class="card lc" data-i="${i}"><div class="msg" style="padding:20px">Loading…</div></div>`:`<div class="card lc" data-i="${i}"><div class="lsearch"><input type="search" placeholder="Search a player (e.g. Puka Nacua)…" data-i="${i}" autocomplete="off"></div><div class="lres" id="res${i}"></div>${LAB.slots.length>2?`<div class="lfoot"><button type="button" class="lx" data-rm="${i}">Remove slot</button></div>`:""}</div>`).join("");
+ const add=$("#ladd");if(add)add.hidden=LAB.slots.length>=6;LAB.slots.forEach((id,i)=>{if(id)fillCard(i,id)})}
+async function fillCard(i,id){const tok=LAB.tok,el=()=>LAB.tok===tok&&LAB.slots[i]===id&&document.querySelector(`.lc[data-i="${i}"]`),q=PL&&PL[id];if(!q||!el())return;
+ const pos=q.position==="DST"?"DEF":q.position,team=sab(q.team||""),nme=q.full_name||((q.first_name||"")+" "+(q.last_name||"")).trim()||String(id);
+ const inj=q.injury_status?` · <span style="color:var(--bad)">${esc(q.injury_status)}</span>`:"";
+ el().innerHTML=`<div class="lhd">${photo(id)}<div class="t"><b>${esc(nme)}</b><small>${esc(pos)}${team?" · "+esc(team):" · Free agent"}${inj}</small></div><button type="button" class="lx" data-rm="${i}" title="Clear this player">Change</button></div><div class="ls"><div class="msg" style="padding:10px">Loading game log…</div></div><div class="lh4">Next game</div><div class="ln"><div class="msg" style="padding:10px">Loading matchup…</div></div><div class="lh4">Game log</div><div class="ll"><div class="msg" style="padding:10px">Loading…</div></div>`;
+ const put=(s,h)=>{const e=el();if(e){const t=e.querySelector(s);if(t)t.innerHTML=h}};
+ loadLog(id).then(log=>{put(".ls",statsHtml(log));put(".ll",logHtml(pos,log))}).catch(er=>{put(".ls","");put(".ll",`<p class="note">Couldn’t load this player’s game log (${esc(er.message)}).</p>`)});
+ (async()=>{try{const ng=await nextGame(team);let d=null;if(ng)try{d=await defVsPos(pos,ng.opp)}catch(e){put(".ln",matchupHtml(pos,team,ng,null)+`<p class="note">Couldn’t load how ${esc(ng.opp)} have done against this position (${esc(e.message)}).</p>`);return}put(".ln",matchupHtml(pos,team,ng,d))}catch(e){put(".ln",`<p class="note">Couldn’t load the next game (${esc(e.message)}).</p>`)}})()}
+function labSearch(i,txt){const out=$("#res"+i);if(!out)return;const t=txt.trim().toLowerCase();if(t.length<2){out.innerHTML="";return}
+ const parts=t.split(/\s+/),res=Object.entries(PL).filter(([id,q])=>LPOS.includes(q.position==="DST"?"DEF":q.position)&&(q.active!==false)&&!LAB.slots.includes(id)&&parts.every(p=>((q.full_name||(q.first_name||"")+" "+(q.last_name||""))+" "+(q.team||"")).toLowerCase().includes(p))).sort((a,b)=>(a[1].search_rank||9e6)-(b[1].search_rank||9e6)).slice(0,8);
+ out.innerHTML=res.length?res.map(([id,q])=>`<button type="button" data-pick="${esc(id)}" data-i="${i}">${photo(id)}<b>${esc(q.full_name||(q.first_name||"")+" "+(q.last_name||""))}</b><small>${esc(q.position==="DST"?"DEF":q.position)} · ${esc(q.team||"FA")}</small></button>`).join(""):'<div class="note" style="padding:6px">No players found.</div>'}
+function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="margin:0 0 12px">Pick two players to compare side by side, or add more. For each one you get a Sleeper-style game log, and how the opposing defence has treated that position in their next game.</p><div id="lgrid" class="lgrid"></div><div class="lfoot"><button type="button" class="ladd" id="ladd">+ Add another player</button></div>`,"Compare players");
+ const root=$("#lab");root.oninput=e=>{const t=e.target.closest("input[data-i]");if(t)labSearch(+t.dataset.i,t.value)};
+ root.onclick=e=>{const pk=e.target.closest("[data-pick]"),rm=e.target.closest("[data-rm]");
+  if(pk){LAB.slots[+pk.dataset.i]=pk.dataset.pick;LAB.tok++;labCards();return}
+  if(rm){const i=+rm.dataset.rm;if(LAB.slots[i]||LAB.slots.length<=2)LAB.slots[i]=null;else LAB.slots.splice(i,1);LAB.tok++;labCards();return}
+  if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards();const ins=document.querySelectorAll(".lsearch input");if(ins.length)ins[ins.length-1].focus()}};
+ labCards()}
+function labGate(){app.innerHTML=sec("lab","Player Lab",`<div class="card lock"><div class="ic">🔒</div><b>This page is locked</b><form id="lform"><input type="password" id="lpw" placeholder="Password" autocomplete="off" aria-label="Password"><button type="submit">Unlock</button></form><div class="bad" id="lbad"></div></div>`,"Members only");
+ $("#lform").onsubmit=e=>{e.preventDefault();if($("#lpw").value===LABPW){LAB.unlocked=true;try{sessionStorage.setItem("nfldo_lab","1")}catch(x){}labBoot()}else{$("#lbad").textContent="That’s not the password.";$("#lpw").select()}};setTimeout(()=>{const p=$("#lpw");p&&p.focus()},50)}
+async function showLab(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="Player lab · League insights powered by Sleeper";document.title=lg.name+" · Player lab · NFLDO";
+ try{if(sessionStorage.getItem("nfldo_lab")==="1")LAB.unlocked=true}catch(e){}
+ LAB.lg=lg;if(!LAB.unlocked){labGate();return}
+ await labBoot()}
+async function labBoot(){const lg=LAB.lg;busy("Loading players…");
+ try{const [st]=await Promise.all([get("/state/nfl"),players()]);LAB.ctx={season:String(st.season),week:Math.max(1,Math.min(18,+st.week||1)),scoring:lg.scoring_settings||null};labDraw()}catch(e){busy("Couldn’t load the player lab ("+esc(e.message)+").")}}
+
 async function showAllTime(by,yrs){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");
  const ys=[...yrs].sort();$("#ttl").textContent=by[yrs[0]].name;$(".sub").textContent="All time · "+ys[0]+(ys.length>1?"–"+ys[ys.length-1]:"")+" · League insights powered by Sleeper";document.title=by[yrs[0]].name+" · All time · NFLDO";
  busy("Gathering every season…");
