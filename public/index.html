@@ -366,7 +366,7 @@ header{padding-top:16px!important;padding-bottom:16px!important}.top{padding-bot
 .lock{max-width:380px;margin:40px auto;text-align:center}
 .lock .ic{font-size:34px;line-height:1;margin-bottom:6px}
 .lock form{display:flex;gap:8px;margin-top:14px}
-.lock input,.lsearch input{flex:1;min-width:0;background:#0b1736;border:1px solid #2c4482;color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px}
+.lock input,.lsearch input{flex:1;min-width:0;background:#0b1736;border:1px solid #2c4482;color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:16px}
 .lock button,.ladd,.lx{background:#12214a;color:#cfe0ff;border:1px solid #2c4482;border-radius:999px;padding:8px 16px;font:600 14px Barlow,sans-serif;cursor:pointer}
 .lock button:hover,.ladd:hover,.lx:hover{background:#1b3370}
 .lock button,.ladd,.lx,.lres button{color:#cfe0ff!important}
@@ -1044,10 +1044,10 @@ function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="
   if(pk){LAB.slots[+pk.dataset.i]=pk.dataset.pick;LAB.tok++;labCards();return}
   if(rm){const i=+rm.dataset.rm;if(LAB.slots[i]||LAB.slots.length<=2)LAB.slots[i]=null;else LAB.slots.splice(i,1);LAB.tok++;labCards();return}
   if(e.target.closest("#lfull")){const on=root.classList.toggle("lfull");$("#lfull").textContent=on?"Back to compact view":"Show full stat lines";return}
-  if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards();const ins=document.querySelectorAll(".lsearch input");if(ins.length)ins[ins.length-1].focus()}};
+  if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards()}};
  labCards()}
 function labGate(){app.innerHTML=sec("lab","Player Lab",`<div class="card lock"><div class="ic">🔒</div><b>This page is locked</b><form id="lform"><input type="password" id="lpw" placeholder="Password" autocomplete="off" aria-label="Password"><button type="submit">Unlock</button></form><div class="bad" id="lbad"></div></div>`,"Members only");
- $("#lform").onsubmit=e=>{e.preventDefault();if($("#lpw").value===LABPW){LAB.unlocked=true;try{sessionStorage.setItem("nfldo_lab","1")}catch(x){}labBoot()}else{$("#lbad").textContent="That’s not the password.";$("#lpw").select()}};setTimeout(()=>{const p=$("#lpw");p&&p.focus()},50)}
+ $("#lform").onsubmit=e=>{e.preventDefault();if($("#lpw").value===LABPW){LAB.unlocked=true;try{sessionStorage.setItem("nfldo_lab","1")}catch(x){}labBoot()}else{$("#lbad").textContent="That’s not the password.";$("#lpw").select()}};}
 function showNews(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="News · League insights powered by Sleeper";document.title=lg.name+" · News · NFLDO";app.innerHTML=""}
 async function showLab(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="Player lab · League insights powered by Sleeper";document.title=lg.name+" · Player lab · NFLDO";
  try{if(sessionStorage.getItem("nfldo_lab")==="1")LAB.unlocked=true}catch(e){}
