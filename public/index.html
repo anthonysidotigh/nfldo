@@ -409,6 +409,28 @@ header{padding-top:16px!important;padding-bottom:16px!important}.top{padding-bot
 .lres small{color:var(--mute);margin-left:auto;font-size:12px}
 .lfoot{text-align:center;margin-top:14px}
 @media(max-width:700px){.lst b{font-size:18px}.glt{font-size:12px}.glt th,.glt td{padding:5px 2px!important}.lhd b{font-size:20px}}
+
+/* Player Lab: compact side-by-side on phones */
+.lmob,.lmtoggle{display:none}
+.lmt{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.lmt th,.lmt td{padding:4px 3px!important;text-align:center;overflow:hidden;white-space:nowrap}
+.lmt .k{width:50px;text-align:left!important;color:#7f98c6;font:600 10.5px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.lmt thead th{position:sticky;top:0;z-index:3;background:#101d41;border-bottom:1px solid #2c4482;vertical-align:top;white-space:normal;padding-top:6px!important}
+.lmt th .ph{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 2px;background:#0b1736}
+.lmt th b{display:block;font:700 14px/1.1 Barlow Condensed,sans-serif;color:#fff;overflow-wrap:anywhere}
+.lmt th small{display:block;font:400 10.5px Barlow,sans-serif;color:var(--mute);margin-top:1px}
+.lmt th .lx{padding:0 8px;font-size:10.5px;margin-top:3px}
+.lmt td{font:700 15px/1.2 Barlow Condensed,sans-serif;color:#e6efff}
+.lmt td.hi{color:var(--good)}.lmt td.lo{color:var(--bad)}
+.lmt tr.sb td{text-align:left;font:700 11px Barlow,sans-serif;color:#7f98c6;text-transform:uppercase;letter-spacing:.06em;padding-top:12px!important;border-bottom:1px solid #223562}
+.lmt td .o{font:500 10.5px Barlow,sans-serif;color:var(--mute);margin-right:4px}
+.lmt tr.tot td{border-top:1px solid #2c4482}
+.lmt td.m{font:500 12px Barlow,sans-serif;color:var(--mute)}
+@media(max-width:700px){
+ .lmob{display:block;margin-top:6px}.lmtoggle{display:block;text-align:center;margin:12px 0 0}
+ #lab .lgrid .lc.filled{display:none}
+ #lab.lfull .lgrid .lc.filled{display:block}#lab.lfull .lmob{display:none}
+}
 </style>
 </head>
 <body>
@@ -904,7 +926,7 @@ function renderAllTime(rows){const A=aggregateAT(rows),P=A.list,miss=A.miss,mk=p
  const A_=A;loadATExtra(rows).then(ex=>{if($("#athf"))drawATHall(rows,ex,A_)}).catch(()=>{const e=$("#athf");if(e)e.innerHTML='<div class="msg">Couldn’t load the all-time fun stats right now.</div>'});
  $("#jump").innerHTML='<a class="tab" href="#cabinet">Trophy cabinet</a><a class="tab" href="#toilet">Toilet bowl</a><a class="tab" href="#alltime">All-time standings</a><a class="tab" href="#attrades">Trade ledger</a><a class="tab" href="#athall">All-time fun</a>'}
 /* ===== Player Lab: locked compare tool ===== */
-const LAB={slots:[null,null],ctx:null,tok:0,unlocked:false};
+const LAB={slots:[null,null],ctx:null,tok:0,unlocked:false,data:{}};
 const LABPW="password",LCOLS={
  QB:[{h:"Cmp/Att",k:["pass_cmp","pass_att"],s:"/"},{h:"Yds",k:["pass_yd"]},{h:"TD",k:["pass_td"]},{h:"Int",k:["pass_int"]},{h:"Rush",k:["rush_yd"]},{h:"R TD",k:["rush_td"]}],
  RB:[{h:"Att",k:["rush_att"]},{h:"Yds",k:["rush_yd"]},{h:"TD",k:["rush_td"]},{h:"Tgt",k:["rec_tgt"]},{h:"Rec",k:["rec"]},{h:"Rec Yd",k:["rec_yd"]},{h:"R TD",k:["rec_td"]}],
@@ -946,23 +968,55 @@ function matchupHtml(pos,team,ng,d){if(!team)return'<p class="note">This player 
  return head+`<div class="ngt"><div class="${easy?"e":hard?"h":""}"><b>${d.rank?lord(d.rank):"–"}${d.of?` / ${d.of}`:""}</b><span>${d.rank?"most pts allowed to "+pl:"rank"}</span></div><div><b>${lsx(d.avg)}</b><span>avg allowed per game</span></div><div class="${diff>0?"e":diff<0?"h":""}"><b>${diff==null?"–":(diff>0?"+":"")+diff.toFixed(1)}</b><span>vs league avg (${lsx(d.lg)})</span></div></div>
  <div class="dw">${d.rows.map(r=>`<span class="w">Wk ${r.w}</span><span class="b"><i style="width:${Math.max(3,r.tot/mx*100)}%"></i></span><span class="v">${lsx(r.tot)}</span><span class="tp">vs ${esc(r.vs||"?")} · best: ${r.top?esc(lname(r.top.id))+" "+lsx(r.top.pts):"–"}</span>`).join("")}</div>
  <p class="note" style="margin-top:6px">Total fantasy points all ${pl} scored against ${esc(ng.opp)} each week, in your league’s scoring.</p>`}
-function labCards(){const g=$("#lgrid");if(!g)return;g.innerHTML=LAB.slots.map((id,i)=>id?`<div class="card lc" data-i="${i}"><div class="msg" style="padding:20px">Loading…</div></div>`:`<div class="card lc" data-i="${i}"><div class="lsearch"><input type="search" placeholder="Search a player (e.g. Puka Nacua)…" data-i="${i}" autocomplete="off"></div><div class="lres" id="res${i}"></div>${LAB.slots.length>2?`<div class="lfoot"><button type="button" class="lx" data-rm="${i}">Remove slot</button></div>`:""}</div>`).join("");
- const add=$("#ladd");if(add)add.hidden=LAB.slots.length>=6;LAB.slots.forEach((id,i)=>{if(id)fillCard(i,id)})}
+function labCards(){const g=$("#lgrid");if(!g)return;g.innerHTML=LAB.slots.map((id,i)=>id?`<div class="card lc filled" data-i="${i}"><div class="msg" style="padding:20px">Loading…</div></div>`:`<div class="card lc" data-i="${i}"><div class="lsearch"><input type="search" placeholder="Search a player (e.g. Puka Nacua)…" data-i="${i}" autocomplete="off"></div><div class="lres" id="res${i}"></div>${LAB.slots.length>2?`<div class="lfoot"><button type="button" class="lx" data-rm="${i}">Remove slot</button></div>`:""}</div>`).join("");
+ const add=$("#ladd"),ph=matchMedia("(max-width:700px)").matches;if(add)add.hidden=LAB.slots.length>=(ph?4:6);const tg=$("#lfull");if(tg)tg.hidden=!LAB.slots.some(Boolean);LAB.slots.forEach((id,i)=>{if(id)fillCard(i,id)});labM()}
 async function fillCard(i,id){const tok=LAB.tok,el=()=>LAB.tok===tok&&LAB.slots[i]===id&&document.querySelector(`.lc[data-i="${i}"]`),q=PL&&PL[id];if(!q||!el())return;
- const pos=q.position==="DST"?"DEF":q.position,team=sab(q.team||""),nme=q.full_name||((q.first_name||"")+" "+(q.last_name||"")).trim()||String(id);
+ const pos=q.position==="DST"?"DEF":q.position,team=sab(q.team||""),nme=q.full_name||((q.first_name||"")+" "+(q.last_name||"")).trim()||String(id);const DD=LAB.data[id]=LAB.data[id]||{pos,team,name:nme,inj:q.injury_status||""};
  const inj=q.injury_status?` · <span style="color:var(--bad)">${esc(q.injury_status)}</span>`:"";
  el().innerHTML=`<div class="lhd">${photo(id)}<div class="t"><b>${esc(nme)}</b><small>${esc(pos)}${team?" · "+esc(team):" · Free agent"}${inj}</small></div><button type="button" class="lx" data-rm="${i}" title="Clear this player">Change</button></div><div class="ls"><div class="msg" style="padding:10px">Loading game log…</div></div><div class="lh4">Next game</div><div class="ln"><div class="msg" style="padding:10px">Loading matchup…</div></div><div class="lh4">Game log</div><div class="ll"><div class="msg" style="padding:10px">Loading…</div></div>`;
  const put=(s,h)=>{const e=el();if(e){const t=e.querySelector(s);if(t)t.innerHTML=h}};
- loadLog(id).then(log=>{put(".ls",statsHtml(log));put(".ll",logHtml(pos,log))}).catch(er=>{put(".ls","");put(".ll",`<p class="note">Couldn’t load this player’s game log (${esc(er.message)}).</p>`)});
- (async()=>{try{const ng=await nextGame(team);let d=null;if(ng)try{d=await defVsPos(pos,ng.opp)}catch(e){put(".ln",matchupHtml(pos,team,ng,null)+`<p class="note">Couldn’t load how ${esc(ng.opp)} have done against this position (${esc(e.message)}).</p>`);return}put(".ln",matchupHtml(pos,team,ng,d))}catch(e){put(".ln",`<p class="note">Couldn’t load the next game (${esc(e.message)}).</p>`)}})()}
+ loadLog(id).then(log=>{DD.log=log;labM();put(".ls",statsHtml(log));put(".ll",logHtml(pos,log))}).catch(er=>{DD.logErr=er.message;labM();put(".ls","");put(".ll",`<p class="note">Couldn’t load this player’s game log (${esc(er.message)}).</p>`)});
+ (async()=>{try{const ng=await nextGame(team);DD.ng=ng;DD.mDone=true;let d=null;if(ng)try{d=await defVsPos(pos,ng.opp)}catch(e){DD.mErr=e.message;labM();put(".ln",matchupHtml(pos,team,ng,null)+`<p class="note">Couldn’t load how ${esc(ng.opp)} have done against this position (${esc(e.message)}).</p>`);return}DD.def=d;labM();put(".ln",matchupHtml(pos,team,ng,d))}catch(e){DD.mDone=true;DD.mErr=e.message;labM();put(".ln",`<p class="note">Couldn’t load the next game (${esc(e.message)}).</p>`)}})()}
 function labSearch(i,txt){const out=$("#res"+i);if(!out)return;const t=txt.trim().toLowerCase();if(t.length<2){out.innerHTML="";return}
  const parts=t.split(/\s+/),res=Object.entries(PL).filter(([id,q])=>LPOS.includes(q.position==="DST"?"DEF":q.position)&&(q.active!==false)&&!LAB.slots.includes(id)&&parts.every(p=>((q.full_name||(q.first_name||"")+" "+(q.last_name||""))+" "+(q.team||"")).toLowerCase().includes(p))).sort((a,b)=>(a[1].search_rank||9e6)-(b[1].search_rank||9e6)).slice(0,8);
  out.innerHTML=res.length?res.map(([id,q])=>`<button type="button" data-pick="${esc(id)}" data-i="${i}">${photo(id)}<b>${esc(q.full_name||(q.first_name||"")+" "+(q.last_name||""))}</b><small>${esc(q.position==="DST"?"DEF":q.position)} · ${esc(q.team||"FA")}</small></button>`).join(""):'<div class="note" style="padding:6px">No players found.</div>'}
-function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="margin:0 0 12px">Pick two players to compare side by side, or add more. For each one you get a Sleeper-style game log, and how the opposing defence has treated that position in their next game.</p><div id="lgrid" class="lgrid"></div><div class="lfoot"><button type="button" class="ladd" id="ladd">+ Add another player</button></div>`,"Compare players");
+
+function labM(){const box=$("#lmob");if(!box)return;const ids=LAB.slots.filter(Boolean),D=ids.map(id=>({id,d:LAB.data[id]})).filter(x=>x.d);if(!D.length||!LAB.ctx){box.innerHTML="";return}
+ const c=LAB.ctx,n=D.length,cap=Math.min(18,c.week),num=x=>typeof x==="number"&&isFinite(x)?x:null,
+  best=(vals,hi)=>{const f=vals.filter(x=>x!=null);if(n<2||f.length<2||Math.max(...f)===Math.min(...f))return vals.map(()=>"");const m=hi?Math.max(...f):Math.min(...f),w=hi?Math.min(...f):Math.max(...f);return vals.map(x=>x===m?"hi":x===w?"lo":"")},
+  row=(k,cells,cls)=>`<tr><td class="k">${k}</td>${cells.map((x,i)=>`<td class="${(cls&&cls[i])||""}">${x}</td>`).join("")}</tr>`,
+  sub=t=>`<tr class="sb"><td colspan="${n+1}">${t}</td></tr>`,
+  st=D.map(({d})=>{if(!d.log)return null;const ws=Object.keys(d.log).map(Number).filter(w=>w<=cap).sort((a,b)=>a-b),pts=ws.map(w=>d.log[w].pts),l3=pts.slice(-3),t=pts.reduce((a,b)=>a+b,0);return{g:pts.length,t,a:pts.length?t/pts.length:null,l:l3.length?l3.reduce((a,b)=>a+b,0)/l3.length:null}}),
+  ld=D.map(({d})=>d.log?"":d.logErr?"–":"…"),
+  head=`<thead><tr><th class="k"></th>${D.map(({id,d})=>`<th>${photo(id)}<b>${esc(d.name)}</b><small>${esc(d.pos)}${d.team?" · "+esc(d.team):""}</small><button type="button" class="lx" data-rm="${LAB.slots.indexOf(id)}">Change</button></th>`).join("")}</tr></thead>`;
+ let h=sub("Season so far");
+ const sv=(k,f,dp)=>{const v=st.map(x=>x?num(x[f]):null);h+=row(k,v.map((x,i)=>x==null?ld[i]||"–":dp?x.toFixed(dp):x),best(v,true))};
+ sv("Games","g");sv("Total","t",1);sv("Avg","a",1);sv("Last 3","l",1);
+ h+=sub("Next game");
+ const nx=D.map(({d})=>d.mDone?(d.ng?`${d.ng.home?"vs":"at"} ${esc(d.ng.opp)}`:(d.team?"No game":"–")):"…");
+ h+=row("Opp",nx.map(x=>x),null);
+ const rk=D.map(({d})=>d.def&&d.def.rank?d.def.rank:null);
+ h+=row("Rank",rk.map((x,i)=>x?`${lord(x)}<span class="o" style="margin:0 0 0 3px">/${D[i].d.def.of}</span>`:D[i].d.mDone?"–":"…"),best(rk,false));
+ const av=D.map(({d})=>d.def?num(d.def.avg):null);
+ h+=row("Allow",av.map((x,i)=>x==null?(D[i].d.mDone?"–":"…"):x.toFixed(1)),best(av,true));
+ const df=D.map(({d})=>d.def&&d.def.lg!=null&&d.def.avg!=null?d.def.avg-d.def.lg:null);
+ h+=row("vs Lg",df.map((x,i)=>x==null?(D[i].d.mDone?"–":"…"):(x>0?"+":"")+x.toFixed(1)),df.map(x=>x==null||n<2?"":x>0?"hi":x<0?"lo":""));
+ const dw=Math.max(0,...D.map(({d})=>d.def?Math.max(0,...d.def.rows.map(r=>r.w)):0));
+ if(dw){const mx=Math.max(1,...D.flatMap(({d})=>d.def?d.def.rows.map(r=>r.tot):[]));
+  h+=sub("Points allowed to position, by week");
+  for(let w=1;w<=dw;w++)h+=`<tr><td class="k">Wk ${w}</td>${D.map(({d})=>{const r=d.def&&d.def.rows.find(x=>x.w===w);return r?`<td style="background:rgba(45,226,230,${(.06+.38*r.tot/mx).toFixed(2)})" title="${esc(r.top?lname(r.top.id)+" "+lsx(r.top.pts):"")}">${lsx(r.tot)}</td>`:'<td class="m">–</td>'}).join("")}</tr>`}
+ const mxp=Math.max(0,...D.map(({d})=>d.log?Math.max(0,...Object.keys(d.log).map(Number)):0)),lw=Math.min(18,Math.max(mxp,c.week-1));
+ if(lw){h+=sub("Game log (opponent · points)");
+  for(let w=1;w<=lw;w++){const v=D.map(({d})=>d.log&&d.log[w]?d.log[w].pts:null),bs=best(v,true);
+   h+=`<tr><td class="k">Wk ${w}</td>${D.map(({d},i)=>{const g=d.log&&d.log[w];return g?`<td class="${bs[i]}"><span class="o">${esc(g.opp||"")}</span>${lsx(g.pts)}</td>`:`<td class="m">${d.log?"bye":"…"}</td>`}).join("")}</tr>`}
+  h+=`<tr class="tot"><td class="k">Total</td>${st.map(x=>`<td>${x?lsx(x.t):"…"}</td>`).join("")}</tr>`}
+ box.innerHTML=`<table class="lmt" data-l="1">${head}<tbody>${h}</tbody></table>`}
+function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="margin:0 0 12px">Pick two players to compare side by side, or add more. For each one you get a Sleeper-style game log, and how the opposing defence has treated that position in their next game.</p><div id="lmob" class="lmob"></div><div id="lgrid" class="lgrid"></div><div class="lmtoggle"><button type="button" class="ladd" id="lfull" hidden>Show full stat lines</button></div><div class="lfoot"><button type="button" class="ladd" id="ladd">+ Add another player</button></div>`,"Compare players");
  const root=$("#lab");root.oninput=e=>{const t=e.target.closest("input[data-i]");if(t)labSearch(+t.dataset.i,t.value)};
  root.onclick=e=>{const pk=e.target.closest("[data-pick]"),rm=e.target.closest("[data-rm]");
   if(pk){LAB.slots[+pk.dataset.i]=pk.dataset.pick;LAB.tok++;labCards();return}
   if(rm){const i=+rm.dataset.rm;if(LAB.slots[i]||LAB.slots.length<=2)LAB.slots[i]=null;else LAB.slots.splice(i,1);LAB.tok++;labCards();return}
+  if(e.target.closest("#lfull")){const on=root.classList.toggle("lfull");$("#lfull").textContent=on?"Back to compact view":"Show full stat lines";return}
   if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards();const ins=document.querySelectorAll(".lsearch input");if(ins.length)ins[ins.length-1].focus()}};
  labCards()}
 function labGate(){app.innerHTML=sec("lab","Player Lab",`<div class="card lock"><div class="ic">🔒</div><b>This page is locked</b><form id="lform"><input type="password" id="lpw" placeholder="Password" autocomplete="off" aria-label="Password"><button type="submit">Unlock</button></form><div class="bad" id="lbad"></div></div>`,"Members only");
