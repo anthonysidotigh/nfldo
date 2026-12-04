@@ -449,13 +449,13 @@ header{padding-top:16px!important;padding-bottom:16px!important}.top{padding-bot
 .dfn{text-align:center;flex:none}.dfn b{font:700 22px/1 Barlow Condensed,sans-serif}.dfn span{display:block;font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 .dfn.hi b,.dft td.hi{color:var(--good)}.dfn.lo b,.dft td.lo{color:var(--bad)}
 .dft{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:13px}
-.dft th,.dft td{padding:5px 3px!important;text-align:right;white-space:nowrap}
+.dft th,.dft td{padding:5px 3px!important;text-align:right;white-space:nowrap;vertical-align:middle!important}
 .dft th{font-size:10px!important;color:#7f98c6;text-transform:uppercase;letter-spacing:0;padding-left:1px!important;padding-right:1px!important}.dft .inf{width:13px;height:13px;margin-left:2px;font-size:9px}
 .dft td{font:700 15px Barlow Condensed,sans-serif;color:#e6efff;border-top:1px solid #1d2f5f}
 .dft th:nth-child(1),.dft td.pk{text-align:left;color:var(--mute);font:600 12px Barlow,sans-serif}
-.dft th:nth-child(2),.dft td.pl{text-align:left}
-.dft td.pl{overflow:hidden}.dft .plw{display:flex;align-items:center;gap:7px;min-width:0}.dft td.pl .ph{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#0b1736;flex:none}
-.dft td.pl div{min-width:0}.dft td.pl b{display:block;font:600 13.5px/1.15 Barlow,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis}.dft td.pl small{display:block;font:400 11px Barlow,sans-serif;color:var(--mute)}
+.dft th:nth-child(2),.dft td.dpl{text-align:left}
+.dft td.dpl{overflow:hidden}.dft .plw{display:flex;align-items:center;gap:7px;min-width:0}.dft td.dpl .ph{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#0b1736;flex:none}
+.dft td.dpl div{min-width:0}.dft td.dpl b{display:block;font:600 13.5px/1.15 Barlow,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis}.dft td.dpl small{display:block;font:400 11px Barlow,sans-serif;color:var(--mute)}
 .dft tr.tot td{border-top:2px solid #2c4482;color:#cfe0ff}
 .dft td b{font-weight:700}
 
@@ -715,7 +715,7 @@ async function loadDraftBoard(L0){const box=$("#dft");if(!box)return;
   const fx=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1),cl=v=>v==null?"":v>0?"hi":v<0?"lo":"",
    board=teams.map(t=>{const mine=rows.filter(r=>r.rid==t.id).sort((a,b)=>(a.df==null)-(b.df==null)||(b.df??0)-(a.df??0)||a.rd-b.rd||a.pk-b.pk),ok=mine.filter(r=>r.df!=null),tp=ok.reduce((a,r)=>a+r.pr,0),ta=ok.reduce((a,r)=>a+r.pa,0);return{t,mine,tp,ta,net:ta-tp}}).sort((a,b)=>b.net-a.net),
    roster=m=>`<table class="dft" data-l="1"><colgroup><col style="width:36px"><col><col style="width:58px"><col style="width:58px"><col style="width:58px"></colgroup><thead><tr><th>Pick</th><th>Player</th><th>Proj</th><th>Actual</th><th>+/−</th></tr></thead><tbody>
-   ${m.map(r=>`<tr class="${r.ir?"ir":""}"><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="pl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}${r.ir?' · <span class="irt">IR</span>':""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}</tbody></table>`;
+   ${m.map(r=>`<tr class="${r.ir?"ir":""}"><td class="pk">${r.rd}.${String(r.pk).padStart(2,"0")}</td><td class="dpl"><div class="plw">${photo(r.id)}<div><b>${esc(r.name)}</b><small>${esc(r.pos)}${r.team?" · "+esc(r.team):""}${r.ir?' · <span class="irt">IR</span>':""}</small></div></div></td><td>${r.pr==null?"–":r.pr.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td><td class="${cl(r.df)}"><b>${fx(r.df)}</b></td></tr>`).join("")}</tbody></table>`;
   $("#dft").innerHTML=`<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· ${board.length} teams · ${esc(board[0].t.name)} leads at ${fx(board[0].net)}</span></summary><div style="margin-top:10px">
    <div class="dtr dth"><span></span><span>Team</span><span>Proj${linf("dproj")}</span><span>Actual${linf("dact")}</span><span>+/−${linf("dnet")}</span></div>
    ${board.map((x,i)=>`<details class="dtm"><summary class="dtr"><span class="rk">${i+1}</span><span class="tn">${av(x.t)}<span class="tt"><b>${esc(x.t.name)}</b><small>${esc(x.t.mgr||"")}</small></span><i class="chv">▸</i></span><span>${x.tp.toFixed(1)}</span><span>${x.ta.toFixed(1)}</span><span class="${cl(x.net)}"><b>${fx(x.net)}</b></span></summary><div class="dbody">${roster(x.mine)}</div></details>`).join("")}
