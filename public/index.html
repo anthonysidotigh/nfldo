@@ -976,7 +976,7 @@ function matchupHtml(pos,team,ng,d){if(!team)return'<p class="note">This player 
  if(!d||!d.rows.length)return head+`<p class="note">No past games found for ${esc(ng.opp)} to compare yet.</p>`;
  const diff=d.lg!=null&&d.avg!=null?d.avg-d.lg:null,easy=d.rank&&d.of?d.rank<=d.of/3:false,hard=d.rank&&d.of?d.rank>d.of*2/3:false,mx=Math.max(...d.rows.map(r=>r.tot),1);
  return head+`<div class="ngt"><div class="${easy?"e":hard?"h":""}"><b>${d.rank?lord(d.rank):"–"}${d.of?` / ${d.of}`:""}</b><span>${d.rank?"most pts allowed to "+pl:"rank"}${linf("rank")}</span></div><div><b>${lsx(d.avg)}</b><span>avg allowed per game${linf("allow")}</span></div><div class="${diff>0?"e":diff<0?"h":""}"><b>${diff==null?"–":(diff>0?"+":"")+diff.toFixed(1)}</b><span>vs league avg (${lsx(d.lg)})${linf("lg")}</span></div></div>
- <div class="dw">${d.rows.map(r=>`<span class="w">Wk ${r.w}</span><span class="b"><i style="width:${Math.max(3,r.tot/mx*100)}%"></i></span><span class="v">${lsx(r.tot)}</span><span class="tp">vs ${esc(r.vs||"?")} · best: ${r.top?esc(lname(r.top.id))+" "+lsx(r.top.pts):"–"}</span>`).join("")}</div>
+ <div class="lh4" style="margin-top:10px">Points allowed by ${esc(ng.opp)} to ${pl}</div><div class="dw">${d.rows.map(r=>`<span class="w">Wk ${r.w}</span><span class="b"><i style="width:${Math.max(3,r.tot/mx*100)}%"></i></span><span class="v">${lsx(r.tot)}</span><span class="tp">vs ${esc(r.vs||"?")} · best: ${r.top?esc(lname(r.top.id))+" "+lsx(r.top.pts):"–"}</span>`).join("")}</div>
  <p class="note" style="margin-top:6px">Total fantasy points all ${pl} scored against ${esc(ng.opp)} each week, in your league’s scoring.</p>`}
 function labCards(){const g=$("#lgrid");if(!g)return;g.innerHTML=LAB.slots.map((id,i)=>id?`<div class="card lc filled" data-i="${i}"><div class="msg" style="padding:20px">Loading…</div></div>`:`<div class="card lc" data-i="${i}"><div class="lsearch"><input type="search" placeholder="Search a player (e.g. Puka Nacua)…" data-i="${i}" autocomplete="off"></div><div class="lres" id="res${i}"></div>${LAB.slots.length>2?`<div class="lfoot"><button type="button" class="lx" data-rm="${i}">Remove slot</button></div>`:""}</div>`).join("");
  const add=$("#ladd"),ph=matchMedia("(max-width:700px)").matches;if(add)add.hidden=LAB.slots.length>=(ph?4:6);const tg=$("#lfull");if(tg)tg.hidden=!LAB.slots.some(Boolean);LAB.slots.forEach((id,i)=>{if(id)fillCard(i,id)});labM()}
@@ -998,7 +998,7 @@ const LINFO={
  rank:["Matchup rank","Where the next opponent ranks among all teams for fantasy points allowed to this position. 1st = gives up the most points (best matchup). The bigger the number, the tougher the matchup."],
  allow:["Points allowed","Average fantasy points the next opponent has given up per game to all players at this position combined."],
  lg:["Vs league average","How the opponent compares with the average defence against this position. A plus (+) means they give up more points than average, so an easier matchup. A minus (−) means a tougher one."],
- wk:["Points allowed by week","Each week, the total fantasy points all players at this position scored against the player’s next opponent. Darker means more points allowed. Tap a cell on desktop to see the top scorer."],
+ wk:["Points allowed by week","Each week, the total fantasy points all players at this position scored against the player’s next opponent (shown under the player’s name). The small team code in each cell is the offence they faced that week. Darker means more points allowed. Tap a cell on desktop to see the top scorer."],
  gl:["Game log","Each week’s opponent and the player’s fantasy points. Green marks the best score that week among the players you’re comparing."]};
 const linf=k=>`<button type="button" class="inf" data-info="${k}" aria-label="What is ${LINFO[k][0]}?">i</button>`;
 function lpopClose(){document.querySelectorAll(".lpop").forEach(e=>e.remove())}
@@ -1030,8 +1030,8 @@ function labM(){const box=$("#lmob");if(!box)return;const ids=LAB.slots.filter(B
  h+=row("vs Lg"+linf("lg"),df.map((x,i)=>x==null?(D[i].d.mDone?"–":"…"):(x>0?"+":"")+x.toFixed(1)),df.map(x=>x==null||n<2?"":x>0?"hi":x<0?"lo":""));
  const dw=Math.max(0,...D.map(({d})=>d.def?Math.max(0,...d.def.rows.map(r=>r.w)):0));
  if(dw){const mx=Math.max(1,...D.flatMap(({d})=>d.def?d.def.rows.map(r=>r.tot):[]));
-  h+=sub("Points allowed to position, by week","wk")+nmr();
-  for(let w=1;w<=dw;w++)h+=`<tr><td class="k">Wk ${w}</td>${D.map(({d})=>{const r=d.def&&d.def.rows.find(x=>x.w===w);return r?`<td style="background:rgba(45,226,230,${(.06+.38*r.tot/mx).toFixed(2)})" title="${esc(r.top?lname(r.top.id)+" "+lsx(r.top.pts):"")}">${lsx(r.tot)}</td>`:'<td class="m">–</td>'}).join("")}</tr>`}
+  h+=sub("Points allowed to position, by week","wk")+`<tr class="nm"><td class="k"></td>${D.map(({d})=>`<td>${d.ng?"<b style=\"color:#fff;font-size:11px\">"+esc(d.ng.opp)+"</b> D":"–"}</td>`).join("")}</tr>`;
+  for(let w=1;w<=dw;w++)h+=`<tr><td class="k">Wk ${w}</td>${D.map(({d})=>{const r=d.def&&d.def.rows.find(x=>x.w===w);return r?`<td style="background:rgba(45,226,230,${(.06+.38*r.tot/mx).toFixed(2)})" title="${esc(r.top?lname(r.top.id)+" "+lsx(r.top.pts):"")}"><span class="o">${esc(r.vs||"")}</span>${lsx(r.tot)}</td>`:'<td class="m">–</td>'}).join("")}</tr>`}
  const mxp=Math.max(0,...D.map(({d})=>d.log?Math.max(0,...Object.keys(d.log).map(Number)):0)),lw=Math.min(18,Math.max(mxp,c.week-1));
  if(lw){h+=sub("Game log (opponent · points)","gl")+nmr();
   for(let w=1;w<=lw;w++){const v=D.map(({d})=>d.log&&d.log[w]?d.log[w].pts:null),bs=best(v,true);
