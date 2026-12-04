@@ -1018,8 +1018,8 @@ function renderAllTime(rows){const A=aggregateAT(rows),P=A.list,miss=A.miss,mk=p
  const A_=A;loadATExtra(rows).then(ex=>{if($("#athf"))drawATHall(rows,ex,A_)}).catch(()=>{const e=$("#athf");if(e)e.innerHTML='<div class="msg">Couldn’t load the all-time fun stats right now.</div>'});
  $("#jump").innerHTML='<a class="tab" href="#cabinet">Trophy cabinet</a><a class="tab" href="#toilet">Toilet bowl</a><a class="tab" href="#alltime">All-time standings</a><a class="tab" href="#attrades">Trade ledger</a><a class="tab" href="#athall">All-time fun</a>'}
 /* ===== Player Lab: locked compare tool ===== */
-const LAB={slots:[null,null],ctx:null,tok:0,unlocked:false,data:{}};
-const LABPW="password",LCOLS={
+const LAB={slots:[null,null],ctx:null,tok:0,data:{}};
+const LCOLS={
  QB:[{h:"Cmp/Att",k:["pass_cmp","pass_att"],s:"/"},{h:"Yds",k:["pass_yd"]},{h:"TD",k:["pass_td"]},{h:"Int",k:["pass_int"]},{h:"Rush",k:["rush_yd"]},{h:"R TD",k:["rush_td"]}],
  RB:[{h:"Att",k:["rush_att"]},{h:"Yds",k:["rush_yd"]},{h:"TD",k:["rush_td"]},{h:"Tgt",k:["rec_tgt"]},{h:"Rec",k:["rec"]},{h:"Rec Yd",k:["rec_yd"]},{h:"R TD",k:["rec_td"]}],
  WR:[{h:"Tgt",k:["rec_tgt"]},{h:"Rec",k:["rec"]},{h:"Yds",k:["rec_yd"]},{h:"TD",k:["rec_td"]},{h:"Rush",k:["rush_yd"]}],
@@ -1129,13 +1129,9 @@ function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="
   if(e.target.closest("#lfull")){const on=root.classList.toggle("lfull");$("#lfull").textContent=on?"Back to compact view":"Show full stat lines";return}
   if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards()}};
  labCards()}
-function labGate(){app.innerHTML=sec("lab","Player Lab",`<div class="card lock"><div class="ic">🔒</div><b>This page is locked</b><form id="lform"><input type="password" id="lpw" placeholder="Password" autocomplete="off" aria-label="Password"><button type="submit">Unlock</button></form><div class="bad" id="lbad"></div></div>`,"Members only");
- $("#lform").onsubmit=e=>{e.preventDefault();if($("#lpw").value===LABPW){LAB.unlocked=true;try{sessionStorage.setItem("nfldo_lab","1")}catch(x){}labBoot()}else{$("#lbad").textContent="That’s not the password.";$("#lpw").select()}};}
 function showNews(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="News · League insights powered by Sleeper";document.title=lg.name+" · News · NFLDO";app.innerHTML=""}
 async function showLab(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="Player lab · League insights powered by Sleeper";document.title=lg.name+" · Player lab · NFLDO";
- try{if(sessionStorage.getItem("nfldo_lab")==="1")LAB.unlocked=true}catch(e){}
- LAB.lg=lg;if(!LAB.unlocked){labGate();return}
- await labBoot()}
+ LAB.lg=lg;await labBoot()}
 async function labBoot(){const lg=LAB.lg;busy("Loading players…");
  try{const [st]=await Promise.all([get("/state/nfl"),players()]);LAB.ctx={season:String(st.season),week:Math.max(1,Math.min(18,+st.week||1)),scoring:lg.scoring_settings||null};labDraw()}catch(e){busy("Couldn’t load the player lab ("+esc(e.message)+").")}}
 
