@@ -499,6 +499,18 @@ body.nlock{overflow:hidden}
 #nli.zm{max-width:none;max-height:none;width:min(1400px,190vw);cursor:zoom-out;margin:0 auto}
 .nlnav{position:absolute;top:50%;left:8px;width:44px;height:64px;margin-top:-32px;font-size:30px;line-height:1;opacity:.9}.nlnav.r{left:auto;right:8px}
 @media(max-width:700px){.nlnav{width:38px;height:54px;font-size:26px}.nlh{display:none}}
+
+.nview{position:relative;max-width:760px;margin:0 auto}
+.nview .npg{max-width:100%;cursor:zoom-in}
+.nview .npg:hover,.nview .npg:focus-visible{transform:none}
+.nvb{position:absolute;top:50%;margin-top:-34px;width:44px;height:68px;font-size:32px;line-height:1;z-index:2;opacity:.92}
+.nvb.l{left:-58px}.nvb.r{right:-58px}
+.nvb,.nvbar button{background:#2a1d10!important;color:#f3e2b8!important;border:1px solid #7a5c2e!important;border-radius:12px;cursor:pointer}
+.nvb:disabled,.nvbar button:disabled{opacity:.3;cursor:default}
+.nvbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 4px;max-width:760px}
+.nvbar span{font:700 15px Barlow,sans-serif;color:#f3e2b8;min-width:110px;text-align:center}
+.nvbar button{font:700 15px Barlow,sans-serif;padding:10px 18px;min-width:84px}
+@media(max-width:900px){.nvb{display:none}}
 </style>
 </head>
 <body>
@@ -1151,15 +1163,20 @@ function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="
 const NEWS=[{y:"2025",pages:12,title:"The 2025 Season in Review",sub:"NFLDO Press · Special Edition"}];
 function drawNews(y){const ed=NEWS.find(e=>e.y===y)||NEWS[0],box=$("#nwb");if(!box)return;
  const src=i=>`news/${ed.y}/page-${i}.jpg`;
- box.innerHTML=`<p class="note" style="margin:0 0 12px"><b style="color:#fff">${esc(ed.title)}</b> · ${ed.pages} pages · tap a page to read it full size.</p><div class="npgrid">${Array.from({length:ed.pages},(_,k)=>`<div class="npg" role="button" tabindex="0" data-i="${k+1}" aria-label="Open page ${k+1}"><img src="${src(k+1)}" width="1199" height="1704" loading="${k<2?"eager":"lazy"}" alt="${esc(ed.sub)}, page ${k+1}"><span>${k+1} / ${ed.pages}</span></div>`).join("")}</div>`;
- const open=i=>{let lb=$("#nlb");if(!lb){lb=document.createElement("div");lb.id="nlb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.innerHTML=`<div class="nlbar"><span id="nlc"></span><span class="nlh">tap the page to zoom</span><button type="button" id="nlx" aria-label="Close">✕</button></div><div class="nlsc" id="nls"><img id="nli" alt=""></div><button type="button" class="nlnav" id="nlp" aria-label="Previous page">‹</button><button type="button" class="nlnav r" id="nln" aria-label="Next page">›</button>`;document.body.appendChild(lb)}
+ let cur=1;
+ box.innerHTML=`<p class="note" style="margin:0 0 12px"><b style="color:#fff">${esc(ed.title)}</b> · ${ed.pages} pages · use the arrows to turn the page, tap the page to zoom.</p><div class="nview"><button type="button" class="nvb l" id="nvp" aria-label="Previous page">‹</button><div class="npg" id="nvg" role="button" tabindex="0" aria-label="Open this page full size"><img id="nvi" width="1199" height="1704" alt=""></div><button type="button" class="nvb r" id="nvn" aria-label="Next page">›</button></div><div class="nvbar"><button type="button" id="nvp2" aria-label="Previous page">‹ Prev</button><span id="nvc"></span><button type="button" id="nvn2" aria-label="Next page">Next ›</button></div>`;
+ const go=n=>{cur=Math.max(1,Math.min(ed.pages,n));const im=$("#nvi");if(!im)return;im.src=src(cur);im.alt=ed.sub+", page "+cur;$("#nvc").textContent="Page "+cur+" of "+ed.pages;[$("#nvp"),$("#nvp2")].forEach(x=>{x.disabled=cur<=1});[$("#nvn"),$("#nvn2")].forEach(x=>{x.disabled=cur>=ed.pages});[cur-1,cur+1].forEach(k=>{if(k>=1&&k<=ed.pages)(new Image).src=src(k)})};
+ const open=(i,done)=>{let lb=$("#nlb");if(!lb){lb=document.createElement("div");lb.id="nlb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.innerHTML=`<div class="nlbar"><span id="nlc"></span><span class="nlh">tap the page to zoom</span><button type="button" id="nlx" aria-label="Close">✕</button></div><div class="nlsc" id="nls"><img id="nli" alt=""></div><button type="button" class="nlnav" id="nlp" aria-label="Previous page">‹</button><button type="button" class="nlnav r" id="nln" aria-label="Next page">›</button>`;document.body.appendChild(lb)}
   let cur=i;const show=n=>{cur=Math.max(1,Math.min(ed.pages,n));$("#nli").src=src(cur);$("#nli").alt=ed.sub+", page "+cur;$("#nli").classList.remove("zm");$("#nls").scrollTo(0,0);$("#nlc").textContent="Page "+cur+" of "+ed.pages;$("#nlp").style.visibility=cur>1?"visible":"hidden";$("#nln").style.visibility=cur<ed.pages?"visible":"hidden"},
-   close=()=>{lb.classList.remove("on");document.body.classList.remove("nlock");document.removeEventListener("keydown",key)},
+   close=()=>{lb.classList.remove("on");document.body.classList.remove("nlock");document.removeEventListener("keydown",key);if(done)done(cur)},
    key=e=>{if(e.key==="Escape")close();else if(e.key==="ArrowRight")show(cur+1);else if(e.key==="ArrowLeft")show(cur-1)};
   lb.onclick=e=>{if(e.target.closest("#nlx")||e.target===lb||e.target.id==="nls")close();else if(e.target.closest("#nlp"))show(cur-1);else if(e.target.closest("#nln"))show(cur+1);else if(e.target.id==="nli")e.target.classList.toggle("zm")};
   show(i);lb.classList.add("on");document.body.classList.add("nlock");document.addEventListener("keydown",key)};
- box.onclick=e=>{const g=e.target.closest(".npg");if(g)open(+g.dataset.i)};
- box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest(".npg");if(g){e.preventDefault();open(+g.dataset.i)}}}}
+ box.onclick=e=>{if(e.target.closest("#nvp,#nvp2"))go(cur-1);else if(e.target.closest("#nvn,#nvn2"))go(cur+1);else if(e.target.closest("#nvg"))open(cur,go)};
+ box.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("#nvg")){e.preventDefault();open(cur,go)}};
+ if(window.NWK)document.removeEventListener("keydown",window.NWK);
+ window.NWK=e=>{if(!$("#nvi")||$("#nlb")&&$("#nlb").classList.contains("on"))return;if(e.key==="ArrowRight")go(cur+1);else if(e.key==="ArrowLeft")go(cur-1)};document.addEventListener("keydown",window.NWK);
+ go(1)}
 function showNews(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="News · League insights powered by Sleeper";document.title=lg.name+" · News · NFLDO";
  app.innerHTML=sec("news","NFLDO Press",`<div class="years tabs" id="nwt" role="tablist" aria-label="Editions">${NEWS.map((e,i)=>`<button type="button" role="tab" data-y="${e.y}" aria-pressed="${i===0}">${e.y}</button>`).join("")}</div><div id="nwb"></div>`,"The newsroom");
  $("#nwt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#nwt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawNews(b.dataset.y)};drawNews(NEWS[0].y)}
