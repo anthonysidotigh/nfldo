@@ -481,6 +481,24 @@ details.dtm>summary>span.hi{color:var(--good)}details.dtm>summary>span.lo{color:
 .dft tr.off td:first-child{box-shadow:inset 2px 0 0 #ffc83c,inset 0 1px 0 #ffc83caa,inset 0 -1px 0 #ffc83caa,inset 0 0 14px #ffc83c55}
 .dft tr.off td:last-child{box-shadow:inset -2px 0 0 #ffc83c,inset 0 1px 0 #ffc83caa,inset 0 -1px 0 #ffc83caa,inset 0 0 14px #ffc83c55}
 .dft .oft{color:#ffd166;font-weight:700}
+
+.npgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.npg{position:relative;cursor:zoom-in;border-radius:3px;overflow:hidden;background:#d9c08a;box-shadow:0 8px 22px #000b,0 0 0 1px #0006;transition:transform .15s}
+.npg:hover,.npg:focus-visible{transform:translateY(-3px);outline:2px solid #2de2e6;outline-offset:2px}
+.npg img{display:block;width:100%;height:auto}
+.npg span{position:absolute;right:8px;bottom:8px;background:#3b2a14d9;color:#f3e2b8;font:700 12px Barlow,sans-serif;padding:2px 8px;border-radius:999px}
+body.nlock{overflow:hidden}
+#nlb{display:none;position:fixed;inset:0;z-index:100;background:#080604f2;flex-direction:column}
+#nlb.on{display:flex}
+.nlbar{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#f3e2b8;font:700 15px Barlow,sans-serif}
+.nlh{flex:1;text-align:right;font-weight:400;font-size:12px;opacity:.7}
+#nlb button{background:#3b2a14!important;color:#f3e2b8!important;border:1px solid #7a5c2e!important;border-radius:999px;cursor:pointer}
+#nlx{width:36px;height:36px;font-size:16px}
+.nlsc{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 8px 16px;-webkit-overflow-scrolling:touch}
+#nli{max-width:100%;max-height:calc(100dvh - 70px);width:auto;height:auto;margin:auto;box-shadow:0 10px 40px #000;cursor:zoom-in;object-fit:contain}
+#nli.zm{max-width:none;max-height:none;width:min(1400px,190vw);cursor:zoom-out;margin:0 auto}
+.nlnav{position:absolute;top:50%;left:8px;width:44px;height:64px;margin-top:-32px;font-size:30px;line-height:1;opacity:.9}.nlnav.r{left:auto;right:8px}
+@media(max-width:700px){.nlnav{width:38px;height:54px;font-size:26px}.nlh{display:none}}
 </style>
 </head>
 <body>
@@ -1129,7 +1147,22 @@ function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="
   if(e.target.closest("#lfull")){const on=root.classList.toggle("lfull");$("#lfull").textContent=on?"Back to compact view":"Show full stat lines";return}
   if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards()}};
  labCards()}
-function showNews(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="News · League insights powered by Sleeper";document.title=lg.name+" · News · NFLDO";app.innerHTML=""}
+/* ===== Newspaper page ===== */
+const NEWS=[{y:"2025",pages:9,title:"The 2025 Season in Review",sub:"NFLDO Press · Special Edition"}];
+function drawNews(y){const ed=NEWS.find(e=>e.y===y)||NEWS[0],box=$("#nwb");if(!box)return;
+ const src=i=>`news/${ed.y}/page-${i}.jpg`;
+ box.innerHTML=`<p class="note" style="margin:0 0 12px"><b style="color:#fff">${esc(ed.title)}</b> · ${ed.pages} pages · tap a page to read it full size.</p><div class="npgrid">${Array.from({length:ed.pages},(_,k)=>`<div class="npg" role="button" tabindex="0" data-i="${k+1}" aria-label="Open page ${k+1}"><img src="${src(k+1)}" width="1199" height="1704" loading="${k<2?"eager":"lazy"}" alt="${esc(ed.sub)}, page ${k+1}"><span>${k+1} / ${ed.pages}</span></div>`).join("")}</div>`;
+ const open=i=>{let lb=$("#nlb");if(!lb){lb=document.createElement("div");lb.id="nlb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.innerHTML=`<div class="nlbar"><span id="nlc"></span><span class="nlh">tap the page to zoom</span><button type="button" id="nlx" aria-label="Close">✕</button></div><div class="nlsc" id="nls"><img id="nli" alt=""></div><button type="button" class="nlnav" id="nlp" aria-label="Previous page">‹</button><button type="button" class="nlnav r" id="nln" aria-label="Next page">›</button>`;document.body.appendChild(lb)}
+  let cur=i;const show=n=>{cur=Math.max(1,Math.min(ed.pages,n));$("#nli").src=src(cur);$("#nli").alt=ed.sub+", page "+cur;$("#nli").classList.remove("zm");$("#nls").scrollTo(0,0);$("#nlc").textContent="Page "+cur+" of "+ed.pages;$("#nlp").style.visibility=cur>1?"visible":"hidden";$("#nln").style.visibility=cur<ed.pages?"visible":"hidden"},
+   close=()=>{lb.classList.remove("on");document.body.classList.remove("nlock");document.removeEventListener("keydown",key)},
+   key=e=>{if(e.key==="Escape")close();else if(e.key==="ArrowRight")show(cur+1);else if(e.key==="ArrowLeft")show(cur-1)};
+  lb.onclick=e=>{if(e.target.closest("#nlx")||e.target===lb||e.target.id==="nls")close();else if(e.target.closest("#nlp"))show(cur-1);else if(e.target.closest("#nln"))show(cur+1);else if(e.target.id==="nli")e.target.classList.toggle("zm")};
+  show(i);lb.classList.add("on");document.body.classList.add("nlock");document.addEventListener("keydown",key)};
+ box.onclick=e=>{const g=e.target.closest(".npg");if(g)open(+g.dataset.i)};
+ box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest(".npg");if(g){e.preventDefault();open(+g.dataset.i)}}}}
+function showNews(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="News · League insights powered by Sleeper";document.title=lg.name+" · News · NFLDO";
+ app.innerHTML=sec("news","NFLDO Press",`<div class="years tabs" id="nwt" role="tablist" aria-label="Editions">${NEWS.map((e,i)=>`<button type="button" role="tab" data-y="${e.y}" aria-pressed="${i===0}">${e.y}</button>`).join("")}</div><div id="nwb"></div>`,"The newsroom");
+ $("#nwt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#nwt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawNews(b.dataset.y)};drawNews(NEWS[0].y)}
 async function showLab(lg){stopLive();S.live=false;$("#feed").hidden=true;$(".layout").classList.add("noaside");$("#ttl").textContent=lg.name;$(".sub").textContent="Player lab · League insights powered by Sleeper";document.title=lg.name+" · Player lab · NFLDO";
  LAB.lg=lg;await labBoot()}
 async function labBoot(){const lg=LAB.lg;busy("Loading players…");
