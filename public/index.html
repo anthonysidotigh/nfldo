@@ -503,12 +503,13 @@ body.nlock{overflow:hidden}
 .nview{position:relative;max-width:760px;margin:0 auto}
 .nview .npg{max-width:100%;cursor:zoom-in}
 .nview .npg:hover,.nview .npg:focus-visible{transform:none}
-.nvb{position:absolute;top:50%;margin-top:-34px;width:44px;height:68px;font-size:32px;line-height:1;z-index:2;opacity:.92}
+.nvb{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;font-size:32px;line-height:1;z-index:2;opacity:.92}
 .nvb.l{left:-58px}.nvb.r{right:-58px}
-.nvb,.nvbar button{background:#2a1d10!important;color:#f3e2b8!important;border:1px solid #7a5c2e!important;border-radius:12px;cursor:pointer}
+.nvb,.nvbar button{background:rgba(14,32,74,.92)!important;color:#e8f4ff!important;border:1px solid rgba(34,211,238,.45)!important;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s}
+.nvb:not(:disabled):hover,.nvbar button:not(:disabled):hover{background:#22d3ee!important;color:#06122b!important;border-color:#22d3ee!important}
 .nvb:disabled,.nvbar button:disabled{opacity:.3;cursor:default}
 .nvbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 4px;max-width:760px}
-.nvbar span{font:700 15px Barlow,sans-serif;color:#f3e2b8;min-width:110px;text-align:center}
+.nvbar span{font:700 15px Barlow,sans-serif;color:#e8f4ff;min-width:110px;text-align:center}
 .nvbar button{font:700 15px Barlow,sans-serif;padding:10px 18px;min-width:84px}
 @media(max-width:900px){.nvb{display:none}}
 </style>
