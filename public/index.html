@@ -1148,7 +1148,7 @@ function labDraw(){app.innerHTML=sec("lab","Player Lab",`<p class="note" style="
   if(e.target.closest("#ladd")){LAB.slots.push(null);LAB.tok++;labCards()}};
  labCards()}
 /* ===== Newspaper page ===== */
-const NEWS=[{y:"2025",pages:9,title:"The 2025 Season in Review",sub:"NFLDO Press · Special Edition"}];
+const NEWS=[{y:"2025",pages:12,title:"The 2025 Season in Review",sub:"NFLDO Press · Special Edition"}];
 function drawNews(y){const ed=NEWS.find(e=>e.y===y)||NEWS[0],box=$("#nwb");if(!box)return;
  const src=i=>`news/${ed.y}/page-${i}.jpg`;
  box.innerHTML=`<p class="note" style="margin:0 0 12px"><b style="color:#fff">${esc(ed.title)}</b> · ${ed.pages} pages · tap a page to read it full size.</p><div class="npgrid">${Array.from({length:ed.pages},(_,k)=>`<div class="npg" role="button" tabindex="0" data-i="${k+1}" aria-label="Open page ${k+1}"><img src="${src(k+1)}" width="1199" height="1704" loading="${k<2?"eager":"lazy"}" alt="${esc(ed.sub)}, page ${k+1}"><span>${k+1} / ${ed.pages}</span></div>`).join("")}</div>`;
