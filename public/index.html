@@ -540,6 +540,9 @@ body.nlock{overflow:hidden}
 .tpm button:hover,.tpm button.on{background:#1b3470!important}.tpm .tpclr{color:#8fa3cc!important;font-weight:500}
 #trp{max-width:340px}.trc>#trp{margin-top:4px}
 .rvp{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}.rvp small{font-size:12px;color:var(--mute)}
+.hc{position:relative}.htag{position:absolute;top:10px;right:10px;font:700 10.5px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.htag.n{background:#22d3ee;color:#06122b}.htag.u{background:#ffd166;color:#2b1d00}.hcnt{font:600 13px Barlow,sans-serif;color:var(--mute);margin-left:8px}
+.htag~.ht{padding-right:96px}@media(max-width:700px){.hwk{display:none}.htag{top:8px;right:8px;font-size:9px;padding:2px 6px}.htag~.ht{padding-right:58px}}
 </style>
 </head>
 <body>
@@ -736,7 +739,7 @@ async function renderPage(){const L0=S.L;
   br=P("brackets","Brackets",done?"Playoff &amp; poo bowl results":"Playoff &amp; poo bowl brackets",'<div id="br"><div class="msg">Loading…</div></div>',done?"Final results":"League race"),
   dr=isCur?P("draft","Draft","Draft report card",'<div id="dft"><div class="msg">Loading…</div></div>',"How the picks are paying off"):null,
   trd=P("trades","Trade ledger","Trade ledger",'<div id="trl"><div class="msg">Loading…</div></div>',"Season on season"),
-  hall=P("hall","Hall of fame","Hall of fame &amp; shame",'<div id="hf"><div class="msg">Loading…</div></div>',"The banter");
+  hall=P("hall","Hall of fame","Hall of fame &amp; shame",'<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· 18 awards of fame and 18 of shame · updates after every matchweek</span></summary><div id="hf" style="margin-top:10px"><div class="msg">Loading…</div></div></details>',"The banter");
  const tabs=done?[["st","Standings"],["pw","Power rankings"],["lk","Luck index"],["tr","Trends"]]:[["st","Standings"],["pw","Power rankings"],["ol","Playoff odds"],["lk","Luck index"],["tr","Trends"]];
  const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${done?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="tr" hidden></div>`,"League race");
  const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,tb,br,dr,trd,hall].filter(Boolean);
@@ -1056,58 +1059,79 @@ function drawActualBracket(){const el=$("#br");if(!el)return;const a=S.act;
   const f=finalGame(arr),t=S.by[kind=="w"?winOf(f,"w"):pooResult(f).l],res=t?`<div class="res ${kind=="w"?"champ":"loser"}"><div class="big">${kind=="w"?"🏆":"🚽"}</div><div class="lab">${kind=="w"?"League champion":"Overall loser"}</div>${nm(t)}</div>`:"";
   return`<div class="bk" style="grid-template-columns:repeat(${R},1fr) .9fr">${cols}<div class="bc"><div class="bh">${kind=="w"?"Champion":"Overall loser"}</div>${res}</div></div>`};
  el.innerHTML=`<p class="note">Actual results from this season’s playoffs. Seeds are by regular-season record, then points.</p><div class="card"><h3 class="bth">Playoffs</h3>${bracket(a.wb,"w")}</div><div class="card"><h3 class="bth">Poo bowl</h3>${bracket(a.lb,"l")}</div>`}
-function drawHall(){const el=$("#hf");if(!el)return;
- if(S.played.length<2||!PL){el.innerHTML='<div class="msg">'+(S.played.length<2?"Needs at least two finished weeks before the roasting can begin.":"Loading players…")+"</div>";return}
- computePower();
- const T=S.T,slots=S.L.roster_positions,per={},games=[],res={},bn={};
- T.forEach(t=>{res[t.id]=[];bn[t.id]={left:0,worst:0,wk:0,act:0,opt:0,zero:0}});
+function hallCards(WK){
+ const T=S.T,slots=S.L.roster_positions,per={},games=[],res={},bn={},sc={},rec={},ap={};
+ T.forEach(t=>{res[t.id]=[];sc[t.id]=[];rec[t.id]={w:0,l:0,pf:0,pa:0};ap[t.id]=0;bn[t.id]={left:0,worst:0,wk:0,act:0,opt:0,zero:0}});
  let hiW=null,loW=null,bs=null,ws=null;
- S.played.forEach(w=>{const m=S.wk[w-1]||[],g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
+ WK.forEach(w=>{const m=S.wk[w-1]||[],g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));const live=m.filter(x=>S.by[x.roster_id]);
   m.forEach(x=>{const t=S.by[x.roster_id];if(!t)return;const pp=x.players_points||{},st=(x.starters||[]).filter(id=>id&&id!=="0"),b=bn[t.id];
    st.forEach(id=>{const p=pp[id]||0,e=per[t.id+":"+id]??={id,team:t.id,pts:0,n:0};e.pts+=p;e.n++;if(!bs||p>bs.p)bs={id,team:t.id,p,w};if(!ws||p<ws.p)ws={id,team:t.id,p,w};if(p===0)b.zero++});
    const pool=Object.keys(pp).filter(id=>PL[id]).map(id=>({pos:PL[id].position,v:pp[id]})),opt=lineup(slots,pool,0).tot,act=x.points||0,left=Math.max(0,opt-act);
    b.left+=left;b.act+=act;b.opt+=Math.max(opt,act);if(left>b.worst){b.worst=left;b.wk=w}
+   sc[t.id].push(act);rec[t.id].pf+=act;
+   let beat=0;live.forEach(o=>{if(o!==x)beat+=act>(o.points||0)?1:act===(o.points||0)?.5:0});ap[t.id]+=beat/Math.max(1,live.length-1);
    if(!hiW||act>hiW.p)hiW={t,p:act,w};if(!loW||act<loW.p)loW={t,p:act,w}});
   Object.values(g).forEach(p=>{if(p.length!=2||!(p[0].points+p[1].points>0))return;const[a,b]=p,A=S.by[a.roster_id],B=S.by[b.roster_id];if(!A||!B)return;
-   const k=a.points>b.points?[A,a.points,B,b.points]:[B,b.points,A,a.points];games.push({w,wt:k[0],wp:k[1],lt:k[2],lp:k[3]});res[k[0].id].push("W");res[k[2].id].push("L")})});
- const streak=(arr,c)=>{let m=0,k=0;arr.forEach(r=>{k=r===c?k+1:0;m=Math.max(m,k)});return m},srt=(a,f)=>[...a].sort((x,y)=>f(y)-f(x)),R=(a,k)=>a[hash(String(k))%a.length];
- const ent=Object.values(per),mvp=srt(ent,e=>e.pts)[0],bust=srt(ent.filter(e=>e.n>=3).map(e=>({...e,avg:e.pts/e.n})),e=>-e.avg)[0];
- const eff=srt(T.filter(t=>bn[t.id].opt>0),t=>bn[t.id].act/bn[t.id].opt)[0],lostB=srt(T,t=>bn[t.id].left)[0],worstB=srt(T,t=>bn[t.id].worst)[0],zero=srt(T,t=>bn[t.id].zero)[0];
+   rec[A.id].pa+=b.points||0;rec[B.id].pa+=a.points||0;
+   if(a.points===b.points){res[A.id].push("T");res[B.id].push("T");rec[A.id].w+=.5;rec[B.id].w+=.5;return}
+   const k=a.points>b.points?[A,a.points,B,b.points]:[B,b.points,A,a.points];games.push({w,wt:k[0],wp:k[1],lt:k[2],lp:k[3]});res[k[0].id].push("W");res[k[2].id].push("L");rec[k[0].id].w++;rec[k[2].id].l++})});
+ const streak=(arr,c)=>{let m=0,k=0;arr.forEach(r=>{k=r===c?k+1:0;m=Math.max(m,k)});return m},srt=(a,f)=>[...a].sort((x,y)=>f(y)-f(x)),R=(a,k)=>a[hash(String(k))%a.length],sgn=v=>(v>0?"+":"")+v.toFixed(1);
+ const gp=t=>sc[t.id].length,luck=t=>rec[t.id].w-ap[t.id],sd0=t=>sd(sc[t.id]),form=t=>avg(sc[t.id].slice(-3)),eff0=t=>bn[t.id].opt?bn[t.id].act/bn[t.id].opt:0;
+ const ent=Object.values(per),mvp=srt(ent,e=>e.pts)[0],bust=srt(ent.filter(e=>e.n>=3).map(e=>({...e,avg:e.pts/e.n})),e=>-e.avg)[0],posK=pos=>srt(ent.filter(e=>PL[e.id]&&PL[e.id].position===pos),e=>e.pts)[0];
+ const hasT=T.filter(t=>gp(t)>0),stand=srt(hasT,t=>rec[t.id].w*10000+rec[t.id].pf),top=stand[0],bot=stand[stand.length-1];
+ const eff=srt(T.filter(t=>bn[t.id].opt>0),eff0)[0],effLow=srt(T.filter(t=>bn[t.id].opt>0),t=>-eff0(t))[0],lostB=srt(T,t=>bn[t.id].left)[0],worstB=srt(T,t=>bn[t.id].worst)[0],zero=srt(T,t=>bn[t.id].zero)[0],surg=srt(T.filter(t=>bn[t.id].opt>0),t=>-bn[t.id].left)[0];
  const wStr=srt(T,t=>streak(res[t.id],"W"))[0],lStr=srt(T,t=>streak(res[t.id],"L"))[0],mvs=srt(T,t=>t.roster.settings.total_moves||0),most=mvs[0],fewest=mvs[mvs.length-1];
- const loseHigh=srt(games,g=>g.lp)[0],winLow=srt(games,g=>-g.wp)[0],blow=srt(games,g=>g.wp-g.lp)[0],pw=srt(T,t=>t.power),top=pw[0],bot=pw[pw.length-1];
- const lw=S.played[S.played.length-1],lm=(S.wk[lw-1]||[]).filter(x=>S.by[x.roster_id]).sort((a,b)=>b.points-a.points),wkTop=lm[0],wkLow=lm[lm.length-1];
- const avgScore=avg(T.map(t=>t.rs))||1,B=t=>tname(t.id),lk=srt(T,t=>t.luck)[0],ul=srt(T,t=>-t.luck)[0],cons=srt(T,t=>-t.sd)[0],boom=srt(T,t=>t.sd)[0],near=srt(games,g=>-(g.wp-g.lp))[0],sgn=v=>(v>0?"+":"")+v.toFixed(1);
- const hc=(cls,e,h,big,who,line)=>`<div class="card hc ${cls}"><div class="ht"><span class="he">${e}</span><h3>${h}</h3></div><div class="hb">${big}</div><div class="hw">${who}</div><p class="hl">${line}</p></div>`;
+ const loseHigh=srt(games,g=>g.lp)[0],winLow=srt(games,g=>-g.wp)[0],blow=srt(games,g=>g.wp-g.lp)[0],near=srt(games,g=>-(g.wp-g.lp))[0];
+ const lw=WK[WK.length-1],lm=(S.wk[lw-1]||[]).filter(x=>S.by[x.roster_id]).sort((a,b)=>b.points-a.points),wkTop=lm[0],wkLow=lm[lm.length-1];
+ const avgScore=avg(T.map(t=>t.rs))||1,B=t=>tname(t.id),lk=srt(hasT,luck)[0],ul=srt(hasT,t=>-luck(t))[0],cons=srt(hasT,t=>-sd0(t))[0],boom=srt(hasT,sd0)[0];
+ const pfL=srt(hasT,t=>rec[t.id].pf)[0],paL=srt(hasT,t=>rec[t.id].pa)[0],hot=WK.length>=3?srt(hasT,form)[0]:null,cold=WK.length>=3?srt(hasT,t=>-form(t))[0]:null;
  const ply=(id,tid)=>`<span class="who">${photo(id)}<span class="wt"><b>${esc(pn(id))}</b><small>${pinfo(id)}</small></span></span><div class="ln own"><span class="es">owned by</span>${tname(tid)}</div>`;
  const G=[],X=[];
- if(top)G.push(hc("g","👑","Team of the season","#1",nm(top),R(["Untouchable. Everyone else is just playing for second place.","At this point the trophy engraver should start on the nameplate.","Running this league like a masterclass. The rest of you are the warm-up act."],top.id)));
- if(hiW)G.push(hc("g","🔥","Highest score of the season",f1(hiW.p)+" pts",nm(hiW.t),R([`Week ${hiW.w}. Frame it, hang it in the Louvre.`,`Week ${hiW.w}, and not a single other team came close. Absolutely feral.`],hiW.w)));
- if(mvp)G.push(hc("g","🐐","League MVP",f1(mvp.pts)+" pts",ply(mvp.id,mvp.team),R(["Carrying the whole roster like a sherpa up Everest. Somebody build this man a statue.","Pure glaze material. Every start has been a gift to humanity."],mvp.id)));
- if(bs)G.push(hc("g","💥","Best single start",f1(bs.p)+" pts",ply(bs.id,bs.team),`Week ${bs.w}. The sort of game you screenshot and send to the group chat.`));
- if(eff)G.push(hc("g","🧠","Lineup genius",(bn[eff.id].act/bn[eff.id].opt*100).toFixed(0)+"%",nm(eff),"of the best possible lineup, every single week. Either a wizard or extremely lucky. We’re going with wizard."));
- if(lk&&lk.luck>0)G.push(hc("g","🍀","Luckiest team",sgn(lk.luck)+" wins",nm(lk),R(["above what their scoring earned. The schedule gods are in love with them.","Winning games they had no business winning. Don’t question it, just take the W."],lk.id)));
- if(cons)G.push(hc("g","🧘","Most consistent","±"+f1(cons.sd),nm(cons),R(["weekly swing. Mr. Reliable: you could set your watch by their scores.","Boringly brilliant. Never a disaster, never a surprise."],cons.id)));
- if(wStr&&streak(res[wStr.id],"W")>=3)G.push(hc("g","🚀","Longest win streak",streak(res[wStr.id],"W")+" in a row",nm(wStr),"Somebody check their lineup for witchcraft."));
- if(most&&(most.roster.settings.total_moves||0)>0)G.push(hc("g","📱","Waiver wire warrior",(most.roster.settings.total_moves||0)+((most.roster.settings.total_moves||0)==1?" move":" moves"),nm(most),"Never sleeps, never stops. Probably refreshing the waiver wire in the shower."));
- if(near)G.push(hc("g","😬","Nail-biter of the season",f1(near.wp-near.lp)+" pts",nm(near.wt),`was all that separated them from ${B(near.lt)} in week ${near.w}. Somebody’s heart rate is still elevated.`));
- if(wkTop)G.push(hc("g","🏅","Week "+lw+" champ",f1(wkTop.points)+" pts",nm(S.by[wkTop.roster_id]),"Top score of the latest week. Everyone else, take notes."));
- if(bot)X.push(hc("s","🪵","Wooden spoon watch","Last",nm(bot),R(["Bottom of the power rankings. Bold of them to keep opening the app.","Rebuilding. Allegedly. For the fourth week running."],bot.id)));
- if(loW)X.push(hc("s","🧊","Lowest score of the season",f1(loW.p)+" pts",nm(loW.t),R([`Week ${loW.w}. A random number generator would have set a better lineup.`,`Week ${loW.w}. Put the laptop down and step away from the lineup.`],loW.w)));
- if(bust)X.push(hc("s","🗑️","Biggest dud (and still starting)",f1(bust.avg)+" per start",ply(bust.id,bust.team),`Started ${bust.n} times and still going. The definition of insanity.`));
- if(ws)X.push(hc("s","🚨","Worst single start",f1(ws.p)+" pts",ply(ws.id,ws.team),ws.p<0?`Week ${ws.w}. Went backwards. Somebody check on ${esc(S.by[ws.team].name)}.`:`Week ${ws.w}. A crime scene with a box score.`));
- if(lostB&&bn[lostB.id].left>0)X.push(hc("s","🪑","Bench crimes",f1(bn[lostB.id].left)+" pts",nm(lostB),`Left on the bench this season. That’s about ${(bn[lostB.id].left/avgScore).toFixed(1)} full games’ worth of scoring. The lineup was set blindfolded.`));
- if(worstB&&bn[worstB.id].worst>0)X.push(hc("s","🛋️","Worst bench week",f1(bn[worstB.id].worst)+" pts",nm(worstB),`Left rotting on the bench in week ${bn[worstB.id].wk}. Genuinely tragic.`));
- if(zero&&bn[zero.id].zero>0)X.push(hc("s","🥚","Goose egg collector",bn[zero.id].zero+(bn[zero.id].zero==1?" time":" times"),nm(zero),"Started a player who scored exactly 0.0. Do you even look at the lineup?"));
- if(loseHigh)X.push(hc("s","💔","Heartbreak of the year",f1(loseHigh.lp)+" pts",nm(loseHigh.lt),`…and still lost to ${B(loseHigh.wt)} in week ${loseHigh.w}. The fantasy gods owe you an apology.`));
- if(winLow)X.push(hc("s","🙈","Most embarrassing win",f1(winLow.wp)+" pts",nm(winLow.wt),`Won with that in week ${winLow.w}. Take the win and quietly delete the box score.`));
- if(blow)X.push(hc("s","🔨","Biggest demolition",f1(blow.wp-blow.lp)+" pts",nm(blow.lt),`Got flattened by ${B(blow.wt)} in week ${blow.w}. Thoughts and prayers.`));
- if(ul&&ul.luck<0)X.push(hc("s","🤡","Unluckiest team",sgn(ul.luck)+" wins",nm(ul),R(["below what their scoring earned. Robbed by the schedule. File a complaint with the commissioner.","Scoring like a contender, winning like a punching bag."],ul.id)));
- if(boom)X.push(hc("s","🎢","Boom or bust","±"+f1(boom.sd),nm(boom),R(["weekly swing. A 150-point masterpiece one week, a crime scene the next. Never a dull moment.","Emotional rollercoaster. Their group chat messages must be unhinged."],boom.id)));
- if(lStr&&streak(res[lStr.id],"L")>=3)X.push(hc("s","📉","Longest losing streak",streak(res[lStr.id],"L")+" in a row",nm(lStr),"Is the app even installed?"));
- if(fewest&&fewest!==most)X.push(hc("s","🕸️","Cobwebs on the roster",(fewest.roster.settings.total_moves||0)+((fewest.roster.settings.total_moves||0)==1?" move":" moves"),nm(fewest),"Set the roster in August and left it to rot. Not a single pickup since."));
- if(wkLow&&wkLow!==wkTop)X.push(hc("s","🚒","Week "+lw+" dumpster fire",f1(wkLow.points)+" pts",nm(S.by[wkLow.roster_id]),"Lowest score of the latest week. Someone call the fire brigade."));
- const grid=a=>`<div class="fx" style="--cd:${cols(a.length,3)};--cm:2">${a.join("")}</div>`;
- el.innerHTML=`<h3 class="hh">🏆 The glazing corner</h3>${grid(G)}<h3 class="hh">🚽 The wall of shame</h3>${grid(X)}<p class="note">All of this is judged on your league’s own scoring, finished weeks only. It is meant in good fun, so keep the group chat friendly.</p>`}
+ const add=(L,key,cls,e,h,big,hold,who,line)=>L.push({key,cls,e,h,big,hold:String(hold),who,line});
+ const mv=t=>t.roster.settings.total_moves||0;
+ if(top)add(G,"top","g","👑","Team of the season","#1",top.id,nm(top),R(["Untouchable. Everyone else is just playing for second place.","At this point the trophy engraver should start on the nameplate.","Running this league like a masterclass. The rest of you are the warm-up act."],top.id));
+ if(hiW)add(G,"hiw","g","🔥","Highest score of the season",f1(hiW.p)+" pts",hiW.t.id+":"+hiW.w,nm(hiW.t),R([`Week ${hiW.w}. Frame it, hang it in the Louvre.`,`Week ${hiW.w}, and not a single other team came close. Absolutely feral.`],hiW.w));
+ if(pfL)add(G,"pf","g","⚙️","Scoring machine",f1(rec[pfL.id].pf)+" pts",pfL.id,nm(pfL),`Most points scored this season, averaging ${f1(rec[pfL.id].pf/gp(pfL))} a week. The offence never rests.`);
+ if(mvp)add(G,"mvp","g","🐐","League MVP",f1(mvp.pts)+" pts",mvp.id+":"+mvp.team,ply(mvp.id,mvp.team),R(["Carrying the whole roster like a sherpa up Everest. Somebody build this man a statue.","Pure glaze material. Every start has been a gift to humanity."],mvp.id));
+ if(bs)add(G,"bs","g","💥","Best single start",f1(bs.p)+" pts",bs.id+":"+bs.team+":"+bs.w,ply(bs.id,bs.team),`Week ${bs.w}. The sort of game you screenshot and send to the group chat.`);
+ [["QB","🎯","Quarterback king","Slinging it all season. The most productive QB in anybody’s lineup."],["RB","🏃","Running back king","Hands down the best back in the league, and he’s been in a starting lineup to prove it."],["WR","🧤","Wideout wizard","Catches everything. The league’s best receiver by points started."]].forEach(([pos,e,h,l])=>{const k=posK(pos);if(k)add(G,"pos"+pos,"g",e,h,f1(k.pts)+" pts",k.id+":"+k.team,ply(k.id,k.team),l)});
+ if(eff)add(G,"eff","g","🧠","Lineup genius",(eff0(eff)*100).toFixed(0)+"%",eff.id,nm(eff),"of the best possible lineup, every single week. Either a wizard or extremely lucky. We’re going with wizard.");
+ if(surg&&bn[surg.id].left>=0&&surg!==eff)add(G,"surg","g","🩺","Lineup surgeon",f1(bn[surg.id].left)+" pts",surg.id,nm(surg),"Fewest points left on the bench all season. Precision work.");
+ if(lk&&luck(lk)>0)add(G,"lk","g","🍀","Luckiest team",sgn(luck(lk))+" wins",lk.id,nm(lk),R(["above what their scoring earned. The schedule gods are in love with them.","Winning games they had no business winning. Don’t question it, just take the W."],lk.id));
+ if(cons)add(G,"cons","g","🧘","Most consistent","±"+f1(sd0(cons)),cons.id,nm(cons),R(["weekly swing. Mr. Reliable: you could set your watch by their scores.","Boringly brilliant. Never a disaster, never a surprise."],cons.id));
+ if(wStr&&streak(res[wStr.id],"W")>=3)add(G,"wstr","g","🚀","Longest win streak",streak(res[wStr.id],"W")+" in a row",wStr.id,nm(wStr),"Somebody check their lineup for witchcraft.");
+ if(hot)add(G,"hot","g","🌶️","Hot hand",f1(form(hot)),hot.id,nm(hot),"Average over the last three weeks. Whatever they’re doing, do not interrupt it.");
+ if(blow)add(G,"heavy","g","🥊","Heavyweight champ",f1(blow.wp-blow.lp)+" pts",blow.wt.id+":"+blow.w,nm(blow.wt),`Beat ${B(blow.lt)} by the biggest margin of the season in week ${blow.w}. A statement.`);
+ if(most&&mv(most)>0)add(G,"most","g","📱","Waiver wire warrior",mv(most)+(mv(most)==1?" move":" moves"),most.id,nm(most),"Never sleeps, never stops. Probably refreshing the waiver wire in the shower.");
+ if(near)add(G,"near","g","😬","Nail-biter of the season",f1(near.wp-near.lp)+" pts",near.wt.id+":"+near.w,nm(near.wt),`was all that separated them from ${B(near.lt)} in week ${near.w}. Somebody’s heart rate is still elevated.`);
+ if(wkTop)add(G,"wkTop","g","🏅","Week "+lw+" champ",f1(wkTop.points)+" pts",wkTop.roster_id,nm(S.by[wkTop.roster_id]),"Top score of the latest week. Everyone else, take notes.");
+ if(bot)add(X,"bot","s","🪵","Wooden spoon watch","Last",bot.id,nm(bot),R(["Bottom of the standings. Bold of them to keep opening the app.","Rebuilding. Allegedly. For the fourth week running."],bot.id));
+ if(loW)add(X,"low","s","🧊","Lowest score of the season",f1(loW.p)+" pts",loW.t.id+":"+loW.w,nm(loW.t),R([`Week ${loW.w}. A random number generator would have set a better lineup.`,`Week ${loW.w}. Put the laptop down and step away from the lineup.`],loW.w));
+ if(paL)add(X,"pa","s","🚪","Pushover",f1(rec[paL.id].pa)+" pts",paL.id,nm(paL),"Most points scored against them. The welcome mat is out.");
+ if(bust)add(X,"bust","s","🗑️","Biggest dud (and still starting)",f1(bust.avg)+" per start",bust.id+":"+bust.team,ply(bust.id,bust.team),`Started ${bust.n} times and still going. The definition of insanity.`);
+ if(ws)add(X,"ws","s","🚨","Worst single start",f1(ws.p)+" pts",ws.id+":"+ws.team+":"+ws.w,ply(ws.id,ws.team),ws.p<0?`Week ${ws.w}. Went backwards. Somebody check on ${esc(S.by[ws.team].name)}.`:`Week ${ws.w}. A crime scene with a box score.`);
+ if(lostB&&bn[lostB.id].left>0)add(X,"lostB","s","🪑","Bench crimes",f1(bn[lostB.id].left)+" pts",lostB.id,nm(lostB),`Left on the bench this season. That’s about ${(bn[lostB.id].left/avgScore).toFixed(1)} full games’ worth of scoring. The lineup was set blindfolded.`);
+ if(worstB&&bn[worstB.id].worst>0)add(X,"worstB","s","🛋️","Worst bench week",f1(bn[worstB.id].worst)+" pts",worstB.id+":"+bn[worstB.id].wk,nm(worstB),`Left rotting on the bench in week ${bn[worstB.id].wk}. Genuinely tragic.`);
+ if(effLow&&effLow!==eff)add(X,"effLow","s","🔥","Lineup arsonist",(eff0(effLow)*100).toFixed(0)+"%",effLow.id,nm(effLow),"of the best possible lineup. Burning points every single week.");
+ if(zero&&bn[zero.id].zero>0)add(X,"zero","s","🥚","Goose egg collector",bn[zero.id].zero+(bn[zero.id].zero==1?" time":" times"),zero.id,nm(zero),"Started a player who scored exactly 0.0. Do you even look at the lineup?");
+ if(loseHigh)add(X,"lh","s","💔","Heartbreak of the year",f1(loseHigh.lp)+" pts",loseHigh.lt.id+":"+loseHigh.w,nm(loseHigh.lt),`…and still lost to ${B(loseHigh.wt)} in week ${loseHigh.w}. The fantasy gods owe you an apology.`);
+ if(winLow)add(X,"wl","s","🙈","Most embarrassing win",f1(winLow.wp)+" pts",winLow.wt.id+":"+winLow.w,nm(winLow.wt),`Won with that in week ${winLow.w}. Take the win and quietly delete the box score.`);
+ if(blow)add(X,"blow","s","🔨","Biggest demolition",f1(blow.wp-blow.lp)+" pts",blow.lt.id+":"+blow.w,nm(blow.lt),`Got flattened by ${B(blow.wt)} in week ${blow.w}. Thoughts and prayers.`);
+ if(ul&&luck(ul)<0)add(X,"ul","s","🤡","Unluckiest team",sgn(luck(ul))+" wins",ul.id,nm(ul),R(["below what their scoring earned. Robbed by the schedule. File a complaint with the commissioner.","Scoring like a contender, winning like a punching bag."],ul.id));
+ if(boom)add(X,"boom","s","🎢","Boom or bust","±"+f1(sd0(boom)),boom.id,nm(boom),R(["weekly swing. A 150-point masterpiece one week, a crime scene the next. Never a dull moment.","Emotional rollercoaster. Their group chat messages must be unhinged."],boom.id));
+ if(cold)add(X,"cold","s","🥶","Ice cold",f1(form(cold)),cold.id,nm(cold),"Average over the last three weeks. Somebody get this team a blanket.");
+ if(lStr&&streak(res[lStr.id],"L")>=3)add(X,"lstr","s","📉","Longest losing streak",streak(res[lStr.id],"L")+" in a row",lStr.id,nm(lStr),"Is the app even installed?");
+ if(fewest&&fewest!==most)add(X,"fewest","s","🕸️","Cobwebs on the roster",mv(fewest)+(mv(fewest)==1?" move":" moves"),fewest.id,nm(fewest),"Set the roster in August and left it to rot. Not a single pickup since.");
+ if(wkLow&&wkLow!==wkTop)add(X,"wkLow","s","🚒","Week "+lw+" dumpster fire",f1(wkLow.points)+" pts",wkLow.roster_id,nm(S.by[wkLow.roster_id]),"Lowest score of the latest week. Someone call the fire brigade.");
+ return{G,X}}
+function drawHall(){const el=$("#hf");if(!el)return;
+ if(S.played.length<2||!PL){el.innerHTML='<div class="msg">'+(S.played.length<2?"Needs at least two finished weeks before the roasting can begin.":"Loading players…")+"</div>";return}
+ const lw=S.played[S.played.length-1],cur=hallCards(S.played),prev=S.played.length>2?hallCards(S.played.slice(0,-1)):null;
+ const pm={};if(prev)[...prev.G,...prev.X].forEach(c=>pm[c.key]=c);
+ const card=c=>{const o=pm[c.key];let tag="";if(prev){if(!o||o.hold!==c.hold)tag="New";else if(o.big!==c.big)tag="Updated"}
+  return`<div class="card hc ${c.cls}">${tag?`<span class="htag ${tag==="New"?"n":"u"}">${tag}<span class="hwk"> · Wk ${lw}</span></span>`:""}<div class="ht"><span class="he">${c.e}</span><h3>${c.h}</h3></div><div class="hb">${c.big}</div><div class="hw">${c.who}</div><p class="hl">${c.line}</p></div>`};
+ const grid=a=>`<div class="fx" style="--cd:${cols(a.length,3)};--cm:2">${a.map(card).join("")}</div>`;
+ el.innerHTML=`<h3 class="hh">🏆 The glazing corner <span class="hcnt">${cur.G.length} of 18</span></h3>${grid(cur.G)}<h3 class="hh">🚽 The wall of shame <span class="hcnt">${cur.X.length} of 18</span></h3>${grid(cur.X)}<p class="note">All of this is judged on your league’s own scoring, finished weeks only. A tag in the top right means that award changed hands (New) or changed value (Updated) when week ${lw} finished. It is meant in good fun, so keep the group chat friendly.</p>`}
 const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/0/g,"o").replace(/[1i]/g,"l");/* look-alike characters (0/o, 1/l/i) count as the same */
 const MANUAL_HISTORY=[/* hand-entered results; managers are matched by their Sleeper display name */
  {season:"2024",champion:"LEMURxxx",championTeam:"Dak Presgoats",runnerUp:"anthonysidoti",pooLoser:"BoscacciS",pooTeam:"Bosc",
