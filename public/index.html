@@ -524,6 +524,13 @@ body.nlock{overflow:hidden}
 .rvm{min-width:0!important;width:100%;font-size:13px;text-align:center}.rvm th{padding:6px 4px;font-size:11px;white-space:nowrap}.rvm td{padding:7px 4px;white-space:nowrap}.rvm td[data-a]{cursor:pointer}.rvm .rvr{text-align:left;color:var(--ink)}
 .rvw{color:var(--flag);font-weight:700}.rvl{color:var(--bad);font-weight:700}.rvt0{color:var(--mute)}.rvx{color:var(--mute)}
 @media(max-width:600px){.rvg{grid-template-columns:1fr 1fr!important;gap:8px}.rvt{padding:8px 10px}.rvt b{font-size:19px}.rvs{font-size:32px}.rvm{font-size:11px}.rvm td,.rvm th{padding:6px 2px}}
+
+.apl{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.apl .ph{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;background:#0d1b3f;border:2px solid #ffffff22;flex:none}.apl .wt{display:flex;flex-direction:column;min-width:0}.apl .wt b{font-size:15px}.apl .wt small{color:var(--mute);font-size:12px}.atm{margin-top:2px!important}
+.awb{margin:14px 0 22px}.awh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}.awh b{font:700 20px "Barlow Condensed"}.awh a{font-size:13px;color:var(--flag)}
+.awr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.aw{background:linear-gradient(180deg,#14255a,#0f1d48);border:1px solid #2c4482;border-radius:14px;padding:10px 12px;min-width:0}.aw.g{border-color:#2de2e655}.aw.s{border-color:#ff9db04d}
+.awt{font-size:12px;color:var(--mute);margin-bottom:4px}.awbig{font:700 26px/1.1 "Barlow Condensed";margin:2px 0 6px}.aw.g .awbig{color:var(--flag)}.aw.s .awbig{color:var(--bad)}.aw .apl{margin:2px 0 6px}.aw .apl .ph{width:40px;height:40px}.aw .apl .wt b{font-size:14px}
+@media(max-width:700px){.awr{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.aw{flex:0 0 172px;scroll-snap-align:start}}
 </style>
 </head>
 <body>
@@ -706,7 +713,9 @@ function drawSnapshot(){const el=$("#sn");if(!el)return;const T=S.T,hasR=S.playe
  if(hasR){computePower();const rec=t=>`${t.w}-${t.l}${t.t?"-"+t.t:""}`,lead=[...T].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf)[0],top=[...T].sort((a,b)=>b.power-a.power)[0],hi=[...T].sort((a,b)=>b.pf-a.pf)[0];
   tiles=tile("👑","League leader",lead,rec(lead),"record")+tile("⚡","Top power rank",top,"#1","in the power rankings")+tile("🎯","Most points",hi,f1(hi.pf),"points so far")}
  const big=done||!S.live?esc(S.L.season):"WEEK "+S.state.week;
- el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>`}
+ el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>${awStrip()}`}
+function awStrip(){const w=S.played[S.played.length-1],D=w&&awardsFor(w);if(!D)return"";
+ return`<div class="awb"><div class="awh"><b>Week ${w} awards</b><a href="#awards">See all</a></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div></div>`).join("")}</div></div>`}
 async function renderPage(){const L0=S.L;
  const isCur=String(S.L.season)===String(S.state.season);$("#feed").hidden=!isCur;$(".layout").classList.toggle("noaside",!isCur);
  const done=S.L.status==="complete";if(done&&S.played.length)S.cur=S.played[S.played.length-1];
@@ -761,28 +770,33 @@ function drawTrends(){const el=$("#tr");if(!el)return;
  el.querySelector(".trl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=+b.dataset.t;S.tsel=S.tsel===id?null:id;drawTrends()}}
 
 /* ===== Weekly awards ===== */
+function awardsFor(w){if(!PL||!S.played.includes(w))return null;
+ const slots=S.L.roster_positions,m=(S.wk[w-1]||[]).filter(x=>S.by[x.roster_id]),g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
+ const games=[];Object.values(g).forEach(q=>{if(q.length!=2||q[0].points===q[1].points)return;const[a,b]=q,Wn=a.points>b.points?a:b,Ls=Wn===a?b:a;games.push({W:Wn,L:Ls,mg:Wn.points-Ls.points})});
+ const hi=(a,f)=>[...a].sort((x,y)=>f(y)-f(x))[0],T=id=>S.by[id],R=(a,k)=>a[hash(String(k))%a.length],P1=x=>f1(x.points||0),pn=id=>{const q=PL[id]||{};return((q.first_name||"")+" "+(q.last_name||"")).trim()||String(id)};
+ const A=(cls,e,h,big,x,line,pid)=>({cls,e,h,big,team:T(x.roster_id),line,pid});
+ const G=[],X=[],top=hi(m,x=>x.points||0);
+ if(top)G.push(A("g","🏅","Manager of the week",P1(top)+" pts",top,R(["Highest score of the week. Take a bow, then check the waiver wire for something to complain about.","Nobody scored more. The rest of the league has been put on notice."],w+top.roster_id)));
+ const pl=[];m.forEach(x=>{const pp=x.players_points||{};(x.starters||[]).forEach(id=>{if(id&&id!=="0"&&PL[id])pl.push({x,id,p:pp[id]||0})})});
+ const star=hi(pl,e=>e.p);if(star)G.push(A("g","⭐","Player of the week",f1(star.p)+" pts",star.x,`${esc(pn(star.id))} did the heavy lifting.`,star.id));
+ const bl=hi(games,x=>x.mg);if(bl)G.push(A("g","🔨","Demolition",f1(bl.mg)+" pts",bl.W,`Flattened ${esc(T(bl.L.roster_id).name)} by that margin. It was over by Sunday lunch.`));
+ const dv=m.map(x=>({x,d:(x.points||0)-(T(x.roster_id).avg||0)})),bo=hi(dv,e=>e.d),bu=hi(dv,e=>-e.d);
+ if(bo&&bo.d>0)G.push(A("g","🎢","Boom","+"+f1(bo.d),bo.x,"Above their season average. Where was this all year?"));
+ const bad=hi(games,x=>x.L.points);if(bad)X.push(A("s","💔","Bad beat",f1(bad.L.points)+" pts",bad.L,`Scored that and still lost to ${esc(T(bad.W.roster_id).name)}. Write a strongly worded letter.`));
+ const rob=hi(games,x=>-x.W.points);if(rob&&(!bad||rob.W!==bad.W))X.push(A("s","🍀","Daylight robbery",f1(rob.W.points)+" pts",rob.W,`Won with the lowest winning score. Beat ${esc(T(rob.L.roster_id).name)} and quietly left the room.`));
+ const nb=hi(games,x=>-x.mg);if(nb&&nb!==bl)X.push(A("s","😰","Nail-biter",f1(nb.mg)+" pts",nb.W,`Edged ${esc(T(nb.L.roster_id).name)} by that much. Somebody is replaying every start/sit decision tonight.`));
+ const bn=m.map(x=>{const pp=x.players_points||{},pool=Object.keys(pp).filter(id=>PL[id]).map(id=>({pos:PL[id].position,v:pp[id]})),st=new Set(x.starters||[]),bst=hi(Object.keys(pp).filter(id=>PL[id]&&!st.has(id)).map(id=>({id,p:pp[id]})),e=>e.p);return{x,left:Math.max(0,lineup(slots,pool,0).tot-(x.points||0)),bst}}),bb=hi(bn,e=>e.left);
+ if(bb&&bb.left>0)X.push(A("s","🪑","Bench blunder",f1(bb.left)+" pts",bb.x,bb.bst&&bb.bst.p>0?`${esc(pn(bb.bst.id))} dropped ${f1(bb.bst.p)} on the bench. The right answer was right there.`:"Left on the bench compared with the best possible lineup.",bb.bst&&bb.bst.p>0?bb.bst.id:null));
+ const dud=hi(pl.filter(e=>!["K","DEF"].includes(PL[e.id].position)),e=>-e.p);if(dud)X.push(A("s","🧊","Dud of the week",f1(dud.p)+" pts",dud.x,`${esc(pn(dud.id))} was started and delivered almost nothing.`,dud.id));
+ if(bu&&bu.d<0)X.push(A("s","📉","Bust",f1(bu.d),bu.x,R(["Below their season average. The wheels came off.","A week to forget, and quite possibly to delete from the record."],w+bu.x.roster_id)));
+ return{G,X}}
+function awardWho(a){const t=a.team;if(a.pid){const q=PL[a.pid]||{};return`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc(((q.first_name||"")+" "+(q.last_name||"")).trim())}</b><small>${esc(q.position||"")}${q.team?" · "+esc(q.team):""}</small></span></div><div class="hw atm">${nm(t)}</div>`}return`<div class="hw">${nm(t)}</div>`}
+function awCard(a){return`<div class="card hc ${a.cls}"><div class="ht"><span class="he">${a.e}</span><h3>${a.h}</h3></div><div class="hb">${a.big}</div>${awardWho(a)}<p class="hl">${a.line}</p></div>`}
 function drawAwards(){const el=$("#wa");if(!el)return;const w=S.played.includes(S.cur)?S.cur:S.played[S.played.length-1];
  if(!w){el.innerHTML='<div class="msg">Awards are handed out once the first week is final.</div>';return}
  if(!PL){el.innerHTML='<div class="msg">Loading players…</div>';return}
- const slots=S.L.roster_positions,m=(S.wk[w-1]||[]).filter(x=>S.by[x.roster_id]),g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
- const games=[];Object.values(g).forEach(q=>{if(q.length!=2||q[0].points===q[1].points)return;const[a,b]=q,Wn=a.points>b.points?a:b,Ls=Wn===a?b:a;games.push({W:Wn,L:Ls,mg:Wn.points-Ls.points})});
- const hi=(a,f)=>[...a].sort((x,y)=>f(y)-f(x))[0],T=id=>S.by[id],R=(a,k)=>a[hash(String(k))%a.length],P1=x=>f1(x.points||0);
- const hc=(cls,e,h,big,who,line)=>`<div class="card hc ${cls}"><div class="ht"><span class="he">${e}</span><h3>${h}</h3></div><div class="hb">${big}</div><div class="hw">${who}</div><p class="hl">${line}</p></div>`;
- const G=[],X=[],top=hi(m,x=>x.points||0),low=hi(m,x=>-(x.points||0));
- if(top)G.push(hc("g","🏅","Manager of the week",P1(top)+" pts",nm(T(top.roster_id)),R(["Highest score of the week. Take a bow, then check the waiver wire for something to complain about.","Nobody scored more. The rest of the league has been put on notice."],w+top.roster_id)));
- const bl=hi(games,x=>x.mg);if(bl)G.push(hc("g","🔨","Demolition",f1(bl.mg)+" pts",nm(T(bl.W.roster_id)),`Flattened ${T(bl.L.roster_id).name} by that margin. It was over by Sunday lunch.`));
- const pl=[];m.forEach(x=>{const pp=x.players_points||{};(x.starters||[]).forEach(id=>{if(id&&id!=="0"&&PL[id])pl.push({x,id,p:pp[id]||0})})});const star=hi(pl,e=>e.p);
- if(star){const q=PL[star.id];G.push(hc("g","⭐","Player of the week",f1(star.p)+" pts",nm(T(star.x.roster_id)),`${esc((q.first_name||"")+" "+(q.last_name||""))} did the heavy lifting.`))}
- const bad=hi(games,x=>x.L.points);if(bad)X.push(hc("s","💔","Bad beat",f1(bad.L.points)+" pts",nm(T(bad.L.roster_id)),`Scored that and still lost to ${T(bad.W.roster_id).name}. Write a strongly worded letter.`));
- const rob=hi(games,x=>-x.W.points);if(rob&&(!bad||rob.W!==bad.W))X.push(hc("s","🍀","Daylight robbery",f1(rob.W.points)+" pts",nm(T(rob.W.roster_id)),`Won with the lowest winning score. Beat ${T(rob.L.roster_id).name} and quietly left the room.`));
- const nb=hi(games,x=>-x.mg);if(nb&&nb!==bl)X.push(hc("s","😰","Nail-biter",f1(nb.mg)+" pts",nm(T(nb.W.roster_id)),`Edged ${T(nb.L.roster_id).name} by that much. Somebody is replaying every start/sit decision tonight.`));
- const bn=m.map(x=>{const pp=x.players_points||{},pool=Object.keys(pp).filter(id=>PL[id]).map(id=>({pos:PL[id].position,v:pp[id]}));return{x,left:Math.max(0,lineup(slots,pool,0).tot-(x.points||0))}}),bb=hi(bn,e=>e.left);
- if(bb&&bb.left>0)X.push(hc("s","🪑","Bench blunder",f1(bb.left)+" pts",nm(T(bb.x.roster_id)),"Left on the bench compared with the best possible lineup. The right answer was right there."));
- const dv=m.map(x=>({x,d:(x.points||0)-(T(x.roster_id).avg||0)})),bo=hi(dv,e=>e.d),bu=hi(dv,e=>-e.d);
- if(bo&&bo.d>0)G.push(hc("g","🎢","Boom",(bo.d>0?"+":"")+f1(bo.d),nm(T(bo.x.roster_id)),"Above their season average. Where was this all year?"));
- if(bu&&bu.d<0)X.push(hc("s","📉","Bust",f1(bu.d),nm(T(bu.x.roster_id)),R(["Below their season average. The wheels came off.","A week to forget, and quite possibly to delete from the record."],w+bu.x.roster_id)));
- const grid=a=>`<div class="fx" style="--cd:${cols(a.length,3)};--cm:2">${a.join("")}</div>`;
- el.innerHTML=`<p class="note" style="margin:0 0 10px">Awards for <b style="color:#fff">week ${w}</b>. ${w===S.cur?"They follow the week you pick in Matchups.":"Week "+S.cur+" is still in play, so these are the latest finished week’s awards."}</p><h3 class="hh">🏆 Winners</h3>${grid(G)}<h3 class="hh">🚽 Losers</h3>${grid(X)}`}
+ const D=awardsFor(w),grid=a=>`<div class="fx" style="--cd:${cols(a.length,3)};--cm:2">${a.map(awCard).join("")}</div>`;
+ el.innerHTML=`<p class="note" style="margin:0 0 10px">Awards for <b style="color:#fff">week ${w}</b>. ${w===S.cur?"They follow the week you pick in Matchups.":"Week "+S.cur+" is still in play, so these are the latest finished week’s awards."}</p><h3 class="hh">🏆 Winners</h3>${grid(D.G)}<h3 class="hh">🚽 Losers</h3>${grid(D.X)}`}
 
 /* ===== Head-to-head rivalries (all time) ===== */
 function drawRivals(rows,ex,A){const el=$("#h2h");if(!el)return;
