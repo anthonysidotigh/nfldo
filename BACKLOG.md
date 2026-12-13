@@ -12,7 +12,6 @@ Ideas for nfldo.xyz. Not started unless marked otherwise.
 | 11 | Team Trend Charts | Points, rank and roster value over the season per team | Med | Sleeper + snapshots |
 | 12 | Push Notifications | Trade alerts, matchup finals, injury news on your players | High | Needs a worker |
 | 13 | Newspaper Weekly Editions | New edition tabs added through the season, auto-listed | Low | Static files |
-| 14 | Season Archive | Past seasons' champions, standings and awards in one place | Low | Sleeper history |
 | 15 | Keeper/Dynasty Planner | Roster value outlook and age curve for next season | High | Dynasty Dealer |
 | 16 | Injury & Bye Planner | Heatmap of bye weeks and injuries across your roster | Low | Sleeper |
 | 17 | Shareable Cards | One-tap image of a matchup, trade grade or power rank for the group chat | Med | Client-side canvas |
