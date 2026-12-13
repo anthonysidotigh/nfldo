@@ -724,7 +724,7 @@ function drawSnapshot(){const el=$("#sn");if(!el)return;const T=S.T,hasR=S.playe
  const big=done||!S.live?esc(S.L.season):"WEEK "+S.state.week;
  el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>${awStrip()}`}
 function awStrip(){const w=S.played[S.played.length-1],D=w&&awardsFor(w);if(!D)return"";
- return`<div class="awb"><div class="awh"><b>Week ${w} awards</b><a href="#awards">See all</a></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div></div>`).join("")}</div></div>`}
+ return`<div class="awb"><div class="awh"><b>Week ${w} awards</b></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div></div>`).join("")}</div></div>`}
 async function renderPage(){const L0=S.L;
  const isCur=String(S.L.season)===String(S.state.season);$("#feed").hidden=!isCur;$(".layout").classList.toggle("noaside",!isCur);
  const done=S.L.status==="complete";if(done&&S.played.length)S.cur=S.played[S.played.length-1];
@@ -739,7 +739,7 @@ async function renderPage(){const L0=S.L;
   hall=P("hall","Hall of fame","Hall of fame &amp; shame",'<div id="hf"><div class="msg">Loading…</div></div>',"The banter");
  const tabs=done?[["st","Standings"],["pw","Power rankings"],["lk","Luck index"],["tr","Trends"]]:[["st","Standings"],["pw","Power rankings"],["ol","Playoff odds"],["lk","Luck index"],["tr","Trends"]];
  const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${done?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="tr" hidden></div>`,"League race");
- const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,aw,tb,br,dr,trd,hall].filter(Boolean);
+ const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,tb,br,dr,trd,hall].filter(Boolean);
  app.innerHTML='<div id="rc"></div><div id="sn"></div>'+order.map(x=>x.html).join("");
  $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
  $("#jump").innerHTML=order.map(x=>`<a class="tab" href="#${x.id}">${x.nav}</a>`).join("");
