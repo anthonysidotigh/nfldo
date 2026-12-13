@@ -531,6 +531,15 @@ body.nlock{overflow:hidden}
 .aw{background:linear-gradient(180deg,#14255a,#0f1d48);border:1px solid #2c4482;border-radius:14px;padding:10px 12px;min-width:0}.aw.g{border-color:#2de2e655}.aw.s{border-color:#ff9db04d}
 .awt{font-size:12px;color:var(--mute);margin-bottom:4px}.awbig{font:700 26px/1.1 "Barlow Condensed";margin:2px 0 6px}.aw.g .awbig{color:var(--flag)}.aw.s .awbig{color:var(--bad)}.aw .apl{margin:2px 0 6px}.aw .apl .ph{width:40px;height:40px}.aw .apl .wt b{font-size:14px}
 @media(max-width:700px){.awr{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.aw{flex:0 0 172px;scroll-snap-align:start}}
+
+.tp{position:relative;min-width:0}.tpb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;background:#12214a!important;border:1px solid #2c4482!important;color:#e8f4ff!important;font:600 15px Barlow,sans-serif;text-align:left;cursor:pointer}
+.tp.open .tpb{border-color:#22d3ee!important}.tpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpph{color:#8fa3cc}.tpc{color:#8fa3cc;font-size:13px}
+.tpd{width:12px;height:12px;border-radius:50%;flex:none}.tp .av{width:24px;height:24px;flex:none}
+.tpm{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:300px;overflow:auto;background:#0f1d48;border:1px solid #2c4482;border-radius:12px;padding:4px;box-shadow:0 14px 30px #000a}
+.tpm button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;background:transparent!important;border:0!important;color:#e8f4ff!important;font:600 14px Barlow,sans-serif;text-align:left;cursor:pointer}
+.tpm button:hover,.tpm button.on{background:#1b3470!important}.tpm .tpclr{color:#8fa3cc!important;font-weight:500}
+#trp{max-width:340px}.trc>#trp{margin-top:4px}
+.rvp{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}.rvp small{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -742,6 +751,16 @@ async function renderPage(){const L0=S.L;
 const TQUIET=["Not a single trade. The trade button is gathering dust and so is everyone’s imagination.","Zero trades. The group chat was apparently just for memes.","Nobody traded all season. A league of hoarders.","No trades. Everyone thought they were already winning the trade.","Crickets. Not one manager could be bothered to send an offer."];
 
 
+/* ===== Reusable team picker dropdown ===== */
+const tpRow=i=>`${i.dot?`<i class="tpd" style="background:${i.dot}"></i>`:""}${i.av||""}<span class="tpn">${esc(i.name)}</span>`;
+function tpHtml(items,sel,ph,clear){const c=items.find(i=>String(i.id)===String(sel));
+ return`<div class="tp"><button type="button" class="tpb" aria-haspopup="listbox" aria-expanded="false">${c?tpRow(c):`<span class="tpn tpph">${esc(ph)}</span>`}<span class="tpc" aria-hidden="true">▾</span></button><div class="tpm" role="listbox" hidden>${c&&clear?`<button type="button" role="option" data-v="" class="tpclr">✕ ${esc(clear)}</button>`:""}${items.map(i=>`<button type="button" role="option" data-v="${esc(i.id)}" aria-selected="${String(i.id)===String(sel)}" class="${String(i.id)===String(sel)?"on":""}">${tpRow(i)}</button>`).join("")}</div></div>`}
+function tpWire(box,pick){const tp=box.querySelector(".tp"),b=tp.querySelector(".tpb"),m=tp.querySelector(".tpm");
+ b.onclick=e=>{e.stopPropagation();const open=m.hidden;document.querySelectorAll(".tp.open").forEach(x=>{x.classList.remove("open");x.querySelector(".tpm").hidden=true;x.querySelector(".tpb").setAttribute("aria-expanded","false")});if(open){m.hidden=false;tp.classList.add("open");b.setAttribute("aria-expanded","true")}};
+ m.onclick=e=>{const o=e.target.closest("button[data-v]");if(!o)return;e.stopPropagation();pick(o.dataset.v)}}
+document.addEventListener("click",e=>{document.querySelectorAll(".tp.open").forEach(x=>{if(!x.contains(e.target)){x.classList.remove("open");x.querySelector(".tpm").hidden=true;x.querySelector(".tpb").setAttribute("aria-expanded","false")}})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".tp.open").forEach(x=>{x.classList.remove("open");x.querySelector(".tpm").hidden=true;x.querySelector(".tpb").focus()})});
+
 /* ===== Team trend charts ===== */
 const TRC=["#2de2e6","#ff9db0","#ffd166","#9b8cff","#7ee08a","#ff8a3d","#4ea8ff","#e58cff","#c7d0e6","#f06d6d","#5fd3b0","#b6e35a"];
 function trendData(){const T=S.T,cw={},cp={},rk={},wkP={},cumP={};T.forEach(t=>{cw[t.id]=0;cp[t.id]=0;rk[t.id]=[];wkP[t.id]=[];cumP[t.id]=[]});
@@ -764,10 +783,10 @@ function drawTrends(){const el=$("#tr");if(!el)return;
  const lead=[...T].sort((a,b)=>(mode==="rk"?1:-1)*((ser[a.id].slice(-1)[0]||0)-(ser[b.id].slice(-1)[0]||0)));
  const modes=[["rk","Standings rank"],["wk","Points per week"],["cu","Total points"]];
  el.innerHTML=`<div class="years tabs" id="trm" role="tablist" aria-label="Trend type">${modes.map(([k,l])=>`<button type="button" data-m="${k==="cu"?"cu":k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>
- <div class="card trc"><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Team trends by week">${grid}${lines}</svg><p class="note" style="margin:6px 0 10px">Weeks along the bottom. ${mode==="rk"?"Rank is by record, then points scored, after each week (1 is top).":mode==="wk"?"Points scored in each week.":"Running total of points scored."} Tap a team to highlight it.</p>
- <div class="trl">${lead.map(t=>{const k=T.indexOf(t);return`<button type="button" data-t="${t.id}" aria-pressed="${sel===t.id}" class="${sel===t.id?"on":""}"><i style="background:${TRC[k%TRC.length]}"></i>${esc(t.name)}</button>`}).join("")}</div></div>`;
+ <div class="card trc"><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Team trends by week">${grid}${lines}</svg><p class="note" style="margin:6px 0 10px">Weeks along the bottom. ${mode==="rk"?"Rank is by record, then points scored, after each week (1 is top).":mode==="wk"?"Points scored in each week.":"Running total of points scored."} Choose a team to highlight it.</p>
+ <div id="trp">${tpHtml(lead.map(t=>({id:t.id,name:t.name,dot:TRC[T.indexOf(t)%TRC.length],av:av(t)})),sel,"Select Team","Show all teams")}</div></div>`;
  $("#trm").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.tmode=b.dataset.m==="cu"?"cu":b.dataset.m;if(S.tmode==="cu")S.tmode="cu";drawTrends()};
- el.querySelector(".trl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=+b.dataset.t;S.tsel=S.tsel===id?null:id;drawTrends()}}
+ tpWire($("#trp"),v=>{S.tsel=v===""?null:+v;drawTrends()})}
 
 /* ===== Weekly awards ===== */
 function awardsFor(w){if(!PL||!S.played.includes(w))return null;
@@ -821,10 +840,8 @@ function drawRivals(rows,ex,A){const el=$("#h2h");if(!el)return;
   <p class="note" style="text-align:center;margin:4px 0 12px">${lead?esc(lead.mgr)+" leads the series":"The series is dead level"} · ${r.L.length} regular-season meeting${r.L.length==1?"":"s"}</p>
   <div class="rvg">${tile("Points scored",f1(r.pf)+" – "+f1(r.pa),"avg "+f1(r.pf/r.L.length)+" – "+f1(r.pa/r.L.length))}${tile("Avg margin",(d({p:r.pf,o:r.pa})>=0?esc(a.mgr):esc(b.mgr)),f1(Math.abs(r.pf-r.pa)/r.L.length)+" pts a game")}${tile("Current streak",sc==="W"?esc(a.mgr):sc==="L"?esc(b.mgr):"Tied",sk+" in a row")}${tile("Biggest win: "+esc(a.mgr),d(bw)>0?"+"+f1(d(bw)):"–",d(bw)>0?gm(bw):"never won")}${tile("Biggest win: "+esc(b.mgr),d(bl)<0?"+"+f1(-d(bl)):"–",d(bl)<0?gm(bl):"never won")}${tile("Closest game",f1(Math.abs(d(cl))),gm(cl))}${tile("Last meeting",d(last)>0?esc(a.mgr)+" won":d(last)<0?esc(b.mgr)+" won":"Tie",gm(last))}</div></div>`};
  const mx=`<div class="card scroll"><table class="rvm" data-l="1"><tr><th></th>${ppl.map(p=>`<th title="${esc(p.mgr)}">${esc(String(p.mgr).slice(0,6))}</th>`).join("")}</tr>${ppl.map(a=>`<tr><th class="rvr">${esc(String(a.mgr).slice(0,12))}</th>${ppl.map(b=>{if(a===b)return'<td class="rvx">·</td>';const r=sum(a.id,b.id);if(!r.L.length)return'<td class="rvx">–</td>';return`<td class="${r.w>r.l?"rvw":r.w<r.l?"rvl":"rvt0"}" data-a="${esc(a.id)}" data-b="${esc(b.id)}">${r.w}-${r.l}${r.t?"-"+r.t:""}</td>`}).join("")}</tr>`).join("")}</table><p class="note" style="margin:8px 0 0">Row manager’s record against the column manager. Tap a cell to open that rivalry. Regular-season games only, and only seasons Sleeper has matchup data for.</p></div>`;
- el.innerHTML=`<div class="rvsel"><label>Manager<select id="rva">${opt(st.a)}</select></label><span>vs</span><label>Manager<select id="rvb">${opt(st.b)}</select></label></div><div id="rvc">${card()}</div><h3 class="hh" style="margin-top:18px">Every rivalry</h3>${mx}`;
- const redraw=()=>{$("#rva").innerHTML=opt(st.a);$("#rvb").innerHTML=opt(st.b);$("#rvc").innerHTML=card()};
- $("#rva").onchange=e=>{st.a=e.target.value;if(st.b===st.a)st.b=(ppl.find(p=>p.id!==st.a)).id;redraw()};
- $("#rvb").onchange=e=>{st.b=e.target.value;if(st.a===st.b)st.a=(ppl.find(p=>p.id!==st.b)).id;redraw()};
+ el.innerHTML=`<div class="rvsel"><div class="rvp"><small>Manager</small><div id="rva"></div></div><span>vs</span><div class="rvp"><small>Manager</small><div id="rvb"></div></div></div><div id="rvc">${card()}</div><h3 class="hh" style="margin-top:18px">Every rivalry</h3>${mx}`;
+ const items=ppl.map(p=>({id:p.id,name:p.mgr,av:av(mk(p))})),pk=()=>[["rva","a"],["rvb","b"]].forEach(([id,k])=>{const h=$("#"+id);h.innerHTML=tpHtml(items,st[k],"Select Manager");tpWire(h,v=>{st[k]=v;const o=k==="a"?"b":"a";if(st[o]===v)st[o]=ppl.find(p=>p.id!==v).id;redraw()})}),redraw=()=>{pk();$("#rvc").innerHTML=card()};pk();
  el.querySelector(".rvm").onclick=e=>{const c=e.target.closest("td[data-a]");if(!c)return;st.a=c.dataset.a;st.b=c.dataset.b;redraw();$("#rvc").scrollIntoView({behavior:"smooth",block:"nearest"})}}
 
 /* ===== Draft report card (current season) ===== */
