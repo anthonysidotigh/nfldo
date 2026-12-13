@@ -6,10 +6,7 @@ Ideas for nfldo.xyz. Not started unless marked otherwise.
 |---|---------|--------------|--------|-------------|
 | 3 | Trade Analyzer | Pick two rosters and assets, see value change for both sides and a fairness grade | Med | Dynasty Dealer |
 | 4 | Waiver Wire Radar | Best available free agents by projection, trend and bye-week need | Med | Sleeper |
-| 5 | Head-to-Head Rivalries | Every pair of managers: all-time record, biggest blowout, closest game, streak | Low | Sleeper history |
-| 6 | Weekly Awards | Auto-generated Manager of the Week, Bad Beat, Bench Blunder, Boom/Bust | Low | Sleeper |
 | 10 | Transaction Feed | Live timeline of trades, adds and drops with grades | Low | Sleeper |
-| 11 | Team Trend Charts | Points, rank and roster value over the season per team | Med | Sleeper + snapshots |
 | 12 | Push Notifications | Trade alerts, matchup finals, injury news on your players | High | Needs a worker |
 | 13 | Newspaper Weekly Editions | New edition tabs added through the season, auto-listed | Low | Static files |
 | 15 | Keeper/Dynasty Planner | Roster value outlook and age curve for next season | High | Dynasty Dealer |
