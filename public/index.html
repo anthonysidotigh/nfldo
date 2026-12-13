@@ -595,7 +595,7 @@ async function loadLeague(l){busy("Crunching "+esc(l.name)+"…");
   T.forEach(t=>{let aw=0,g=0;t.sc.forEach(s=>{T.forEach(o=>{if(o===t)return;const os=o.sc.find(z=>z.wk===s.wk);if(os){g++;if(s.p>os.p)aw+=1;else if(s.p===os.p)aw+=.5}})});
    t.ap=g?aw/g:0;const gp=t.w+t.l+t.t;t.xw=t.ap*gp;t.luck=t.w+t.t/2-t.xw;t.gp=gp;t.avg=avg(t.sc.map(s=>s.p));t.sd=sd(t.sc.map(s=>s.p));t.form=avg(t.sc.slice(-3).map(s=>s.p))});
   const mx=k=>Math.max(...T.map(t=>t[k])),mn=k=>Math.min(...T.map(t=>t[k])),nz=(v,k)=>mx(k)===mn(k)?.5:(v-mn(k))/(mx(k)-mn(k));
-  S.L=l;S.T=T;S.by=by;S.wk=wk;S.played=played;S.cur=Math.min(st.week,wk.length)||1;S.state=st;S.pw=pw;S.dstate="loading";S.pmode=undefined;renderPage();
+  S.L=l;S.txm=undefined;S.txl=false;S.T=T;S.by=by;S.wk=wk;S.played=played;S.cur=Math.min(st.week,wk.length)||1;S.state=st;S.pw=pw;S.dstate="loading";S.pmode=undefined;renderPage();
  }catch(err){busy("Couldn’t load that league: "+esc(err.message))}}
 
 const LV={events:[],prev:{},lead:{},seen:new Set(),ready:false,week:null,updated:0,timer:null,tick:null,espn:null,games:new Set(),pseen:new Set(),liveIds:new Set(),filter:"game",err:0,eok:0,pd:{},dq:{},tab:"all",unread:{},pairs:null,mk:{},n:0,busyS:false,busyE:false,fw:null,cw:null,W:{},loaded:false,loading:false,limit:60,gs:{}};
@@ -1094,15 +1094,15 @@ function hallCards(WK){
  const ent=Object.values(per),mvp=srt(ent,e=>e.pts)[0],bust=srt(ent.filter(e=>e.n>=3).map(e=>({...e,avg:e.pts/e.n})),e=>-e.avg)[0],posK=pos=>srt(ent.filter(e=>PL[e.id]&&PL[e.id].position===pos),e=>e.pts)[0];
  const hasT=T.filter(t=>gp(t)>0),stand=srt(hasT,t=>rec[t.id].w*10000+rec[t.id].pf),top=stand[0],bot=stand[stand.length-1];
  const eff=srt(T.filter(t=>bn[t.id].opt>0),eff0)[0],effLow=srt(T.filter(t=>bn[t.id].opt>0),t=>-eff0(t))[0],lostB=srt(T,t=>bn[t.id].left)[0],worstB=srt(T,t=>bn[t.id].worst)[0],zero=srt(T,t=>bn[t.id].zero)[0],surg=srt(T.filter(t=>bn[t.id].opt>0),t=>-bn[t.id].left)[0];
- const wStr=srt(T,t=>streak(res[t.id],"W"))[0],lStr=srt(T,t=>streak(res[t.id],"L"))[0],mvs=srt(T,t=>t.roster.settings.total_moves||0),most=mvs[0],fewest=mvs[mvs.length-1];
+ const wStr=srt(T,t=>streak(res[t.id],"W"))[0],lStr=srt(T,t=>streak(res[t.id],"L"))[0];
  const loseHigh=srt(games,g=>g.lp)[0],winLow=srt(games,g=>-g.wp)[0],blow=srt(games,g=>g.wp-g.lp)[0],near=srt(games,g=>-(g.wp-g.lp))[0];
  const lw=WK[WK.length-1],lm=(S.wk[lw-1]||[]).filter(x=>S.by[x.roster_id]).sort((a,b)=>b.points-a.points),wkTop=lm[0],wkLow=lm[lm.length-1];
+ const mm=S.txm?(()=>{const m={};S.txm.forEach(x=>{if(!["waiver","free_agent","trade"].includes(x.type)||x.status!=="complete"||(x.leg||0)>lw)return;(x.roster_ids||[]).forEach(r=>m[r]=(m[r]||0)+1)});return m})():null,mv=t=>mm?(mm[t.id]||0):(t.roster.settings.total_moves||0),mvs=srt(T,mv),most=mvs[0],fewest=mvs[mvs.length-1];
  const avgScore=avg(T.map(t=>t.rs))||1,B=t=>tname(t.id),lk=srt(hasT,luck)[0],ul=srt(hasT,t=>-luck(t))[0],cons=srt(hasT,t=>-sd0(t))[0],boom=srt(hasT,sd0)[0];
  const pfL=srt(hasT,t=>rec[t.id].pf)[0],paL=srt(hasT,t=>rec[t.id].pa)[0],hot=WK.length>=3?srt(hasT,form)[0]:null,cold=WK.length>=3?srt(hasT,t=>-form(t))[0]:null;
  const ply=(id,tid)=>`<span class="who">${photo(id)}<span class="wt"><b>${esc(pn(id))}</b><small>${pinfo(id)}</small></span></span><div class="ln own"><span class="es">owned by</span>${tname(tid)}</div>`;
  const G=[],X=[];
  const add=(L,key,cls,e,h,big,hold,who,line)=>L.push({key,cls,e,h,big,hold:String(hold),who,line});
- const mv=t=>t.roster.settings.total_moves||0;
  if(top)add(G,"top","g","👑","Team of the season","#1",top.id,nm(top),R(["Untouchable. Everyone else is just playing for second place.","At this point the trophy engraver should start on the nameplate.","Running this league like a masterclass. The rest of you are the warm-up act."],top.id));
  if(hiW)add(G,"hiw","g","🔥","Highest score of the season",f1(hiW.p)+" pts",hiW.t.id+":"+hiW.w,nm(hiW.t),R([`Week ${hiW.w}. Frame it, hang it in the Louvre.`,`Week ${hiW.w}, and not a single other team came close. Absolutely feral.`],hiW.w));
  if(pfL)add(G,"pf","g","⚙️","Scoring machine",f1(rec[pfL.id].pf)+" pts",pfL.id,nm(pfL),`Most points scored this season, averaging ${f1(rec[pfL.id].pf/gp(pfL))} a week. The offence never rests.`);
@@ -1139,6 +1139,7 @@ function hallCards(WK){
  if(wkLow)add(X,"wkLow","s","🚒","Week "+lw+" dumpster fire",f1(wkLow.points)+" pts",wkLow.roster_id,nm(S.by[wkLow.roster_id]),"Lowest score of the latest week. Someone call the fire brigade.");
  return{G,X}}
 function drawHall(){const el=$("#hf");if(!el)return;
+ if(S.txm===undefined&&!S.txl){S.txl=true;const L0=S.L;seasonTx(L0.league_id).then(tx=>{S.txm=(tx||[]).filter(x=>x&&x.status==="complete")}).catch(()=>{S.txm=null}).then(()=>{if(S.L===L0)drawHall()})}
  if(S.played.length<2||!PL){el.innerHTML='<div class="msg">'+(S.played.length<2?"Needs at least two finished weeks before the roasting can begin.":"Loading players…")+"</div>";return}
  const done=S.L.status==="complete",lw=S.played[S.played.length-1],cur=hallCards(S.played),prev=!done&&S.played.length>2?hallCards(S.played.slice(0,-1)):null;
  const pm={};if(prev)[...prev.G,...prev.X].forEach(c=>pm[c.key]=c);
