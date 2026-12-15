@@ -974,9 +974,7 @@ function drawSnapshot(){const el=$("#sn");if(!el)return;const T=S.T,hasR=S.playe
  if(hasR){computePower();const rec=t=>`${t.w}-${t.l}${t.t?"-"+t.t:""}`,lead=[...T].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf)[0],top=[...T].sort((a,b)=>b.power-a.power)[0],hi=[...T].sort((a,b)=>b.pf-a.pf)[0];
   tiles=tile("👑","League leader",lead,rec(lead),"record")+tile("⚡","Top power rank",top,"#1","in the power rankings")+tile("🎯","Most points",hi,f1(hi.pf),"points so far")}
  const big=done||!S.live?esc(S.L.season):"WEEK "+S.state.week;
- el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>${awStrip()}`}
-function awStrip(){if(S.L.status==="complete")return"";const w=S.played[S.played.length-1],D=w&&awardsFor(w);if(!D)return"";
- return`<div class="awb"><div class="awh"><b>Week ${w} awards</b></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div><p class="awl">${a.line}</p></div>`).join("")}</div></div>`}
+ el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>`}
 async function renderPage(){const L0=S.L;
  const isCur=String(S.L.season)===String(S.state.season);$("#feed").hidden=!isCur;$(".layout").classList.toggle("noaside",!isCur);
  const done=S.L.status==="complete";if(done&&S.played.length)S.cur=S.played[S.played.length-1];
@@ -1082,11 +1080,6 @@ function awardsFor(w){if(!PL||!S.played.includes(w))return null;
  return{G:G.slice(0,4),X:X.slice(0,4)}}
 function awardWho(a){const t=a.team;if(a.pid){const q=PL[a.pid]||{};return`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc(((q.first_name||"")+" "+(q.last_name||"")).trim())}</b><small>${esc(q.position||"")}${q.team?" · "+esc(q.team):""}</small></span></div><div class="hw atm">${nm(t)}</div>`}return`<div class="hw">${nm(t)}</div>`}
 function awCard(a){return`<div class="card hc ${a.cls}"><div class="ht"><span class="he">${a.e}</span><h3>${a.h}</h3></div><div class="hb">${a.big}</div>${awardWho(a)}<p class="hl">${a.line}</p></div>`}
-function drawAwards(){const el=$("#wa");if(!el)return;const w=S.played.includes(S.cur)?S.cur:S.played[S.played.length-1];
- if(!w){el.innerHTML='<div class="msg">Awards are handed out once the first week is final.</div>';return}
- if(!PL){el.innerHTML='<div class="msg">Loading players…</div>';return}
- const D=awardsFor(w),grid=a=>`<div class="fx" style="--cd:${cols(a.length,3)};--cm:2">${a.map(awCard).join("")}</div>`;
- el.innerHTML=`<p class="note" style="margin:0 0 10px">Awards for <b style="color:#fff">week ${w}</b>. ${w===S.cur?"They follow the week you pick in Matchups.":"Week "+S.cur+" is still in play, so these are the latest finished week’s awards."}</p><h3 class="hh">🏆 Winners</h3>${grid(D.G)}<h3 class="hh">🚽 Losers</h3>${grid(D.X)}`}
 
 /* ===== Head-to-head rivalries (all time) ===== */
 function h2hGames(rows,ex){const G=[];rows.forEach((se,si)=>{const own={};se.rosters.forEach(r=>own[r.roster_id]=r.owner_id);
@@ -1165,7 +1158,7 @@ async function loadSeasonTrades(L0){const id=L0.league_id;let tx=[];
   return{team:t.name||"Team",mgr:t.mgr||"",av:t.av||"",got:ad.filter(([,r])=>r===rid).map(([i])=>i),lost:dr.filter(([,r])=>r===rid).map(([i])=>i),picks:pk.filter(d=>d.owner_id===rid).map(d=>d.season+" Round "+d.round+" pick"),lostPicks:pk.filter(d=>d.previous_owner_id===rid).map(d=>d.season+" Round "+d.round+" pick")}})})).sort((a,b)=>(b.w||0)-(a.w||0)||(b.ts||0)-(a.ts||0));
  await attachValues(list);if(S.L!==L0||!$("#trl"))return;
  $("#trl").innerHTML=`<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· ${list.length} ${list.length==1?"trade":"trades"}</span></summary><div style="margin-top:10px">${trNote()}${list.length?`<div class="trgrid">${list.map(tradeHtml).join("")}</div>`:`<p class="note" style="margin:6px 0;font-size:15px">💩 ${TQUIET[hash(String(L0.season))%TQUIET.length]}</p>`}</div></details>`}
-function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.onchange=()=>{S.cur=+w.value;drawMatchups()};try{drawAwards()}catch(e){}fillH2H()}
+function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.onchange=()=>{S.cur=+w.value;drawMatchups()};fillH2H()}
 
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
