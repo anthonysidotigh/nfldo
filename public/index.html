@@ -785,6 +785,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 .awl{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--mute)}
 @media(max-width:700px){.awb .awl{font-size:10.5px;line-height:1.3;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
+
+.mhh{font:700 11px Barlow;letter-spacing:.06em;text-transform:uppercase;color:#ffb454;background:#ffb4541a;border:1px solid #ffb45455;border-radius:999px;padding:1px 9px}
+.mhq{color:#cfe0ff!important;font-size:12.5px!important}
+.rotw{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid #ffb45466;background:linear-gradient(135deg,#ffb45418,#ff7a5a10)}
+.rotw .rwb{font:700 11px Barlow;letter-spacing:.12em;text-transform:uppercase;color:#ffb454}
+.rotw b{font:700 20px "Barlow Condensed"}.rotw small{font-size:12.5px;color:#cfe0ff}
+.mc.hot{border-color:#ffb45477!important;box-shadow:0 0 0 1px #ffb4553a,0 8px 24px #ff7a5a1f}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1741,12 +1748,29 @@ function sleeperTeamProj(x,t,P){const ids=(x.starters||[]).filter(id=>id&&id!=="
  const liveWk=S.cur===LV.fw;return ids.reduce((a,id)=>{const team=PL&&PL[id]?PL[id].team:null,st=team&&liveWk?LV.gs[team]:null,act=typeof pp[id]==="number"?pp[id]:0,p=P.pts[id]||0;return a+(st==="post"?act:st==="pre"?p:Math.max(act,p))},0)}
 let H2HG=null,H2HP=null;
 function loadH2H(){return H2HP||(H2HP=(async()=>{const L=window.LGS;if(!L)throw new Error("no leagues");const rows=await loadAllTime(L.by,L.yrs),ex=await loadATExtra(rows);return H2HG=h2hGames(rows,ex)})().catch(e=>{H2HP=null;H2HG=[];return H2HG}))}
+function h2hHeat(A,B,L,rk){const n=L.length;if(!n)return{s:1+((rk[A.id]<=3&&rk[B.id]<=3)?4:0),lab:"Fresh blood",line:"First ever meeting. No history, no mercy."};
+ let w=0,l=0,t=0,mg=0;L.forEach(g=>{mg+=Math.abs(g.p-g.o);if(g.p>g.o)w++;else if(g.p<g.o)l++;else t++});mg/=n;
+ let sk=0,sw=null;for(let i=n-1;i>=0;i--){const r=L[i].p>L[i].o?"A":L[i].p<L[i].o?"B":"T";if(sw===null)sw=r;if(r!==sw||r==="T")break;sk++}
+ const top=rk[A.id]<=3&&rk[B.id]<=3,c=[];
+ if(sk>=3&&sw!=="T"){const W=sw==="A"?A:B,Ls=sw==="A"?B:A;c.push({s:8+sk,lab:"Revenge game",line:`${Ls.name} has lost ${sk} straight to ${W.name}.`})}
+ if(n>=4&&w===l)c.push({s:8,lab:"Deadlocked",line:`Dead even at ${w}–${l}${t?"–"+t:""} across ${n} meetings.`});
+ if(n>=4&&Math.max(w,l)/n>=.75){const W=w>l?A:B,Ls=w>l?B:A;c.push({s:7,lab:"Bogeyman",line:`${W.name} has beaten ${Ls.name} in ${Math.max(w,l)} of ${n}.`})}
+ if(n>=4&&mg<=12)c.push({s:6,lab:"Always a thriller",line:`Average margin of just ${mg.toFixed(1)} points over ${n} meetings.`});
+ if(top)c.push({s:6,lab:"Heavyweight clash",line:`Two of the top three teams in the league go head to head.`});
+ if(n>=6)c.push({s:4,lab:"Old rivals",line:`${n} meetings and counting.`});
+ if(!c.length)c.push({s:2,lab:"Familiar foes",line:`${w}–${l}${t?"–"+t:""} in ${n} meeting${n==1?"":"s"}.`});
+ c.sort((x,y)=>y.s-x.s);const h=c[0];return{s:h.s+(top?3:0)+Math.min(n,8)/10,lab:h.lab,line:h.line}}
 function fillH2H(){const els=document.querySelectorAll("#mu .mh");if(!els.length)return;if(!H2HG){loadH2H().then(()=>fillH2H());return}
+ const rk={};[...S.T].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf).forEach((t,i)=>rk[t.id]=i+1);let best=null;
  els.forEach(el=>{const A=S.by[el.dataset.a],B=S.by[el.dataset.b];if(!A||!B)return;const oa=A.roster&&A.roster.owner_id,ob=B.roster&&B.roster.owner_id;if(!oa||!ob||oa===ob)return;
   const L=H2HG.filter(g=>(g.a===oa&&g.b===ob)||(g.a===ob&&g.b===oa)).map(g=>g.a===oa?{y:g.y,w:g.w,p:g.pa,o:g.pb}:{y:g.y,w:g.w,p:g.pb,o:g.pa});
-  if(!L.length){el.innerHTML='<span class="mhl">H2H</span><span class="mhr">First ever meeting</span>';return}
+  const H=h2hHeat(A,B,L,rk),chip=`<span class="mhh">${H.lab}</span>`,story=`<small class="mhs mhq">${esc(H.line)}</small>`;el.dataset.heat=H.s;if(!best||H.s>best.s)best={s:H.s,el,A,B,H};
+  if(!L.length){el.innerHTML=chip+'<span class="mhl">H2H</span><span class="mhr">First ever meeting</span>'+story;return}
   let w=0,l=0,t=0;L.forEach(g=>{if(g.p>g.o)w++;else if(g.p<g.o)l++;else t++});const last=L[L.length-1],lw=last.p>last.o?A.name:last.p<last.o?B.name:null;
-  el.innerHTML=`<span class="mhl">H2H</span><span class="mhr"><b class="${w>l?"w":""}">${esc(A.name)} ${w}</b><i>–</i><b class="${l>w?"w":""}">${l} ${esc(B.name)}</b>${t?` <small>(${t} tied)</small>`:""}</span><small class="mhs">${L.length} meeting${L.length==1?"":"s"} · last: ${lw?esc(lw)+" won "+f1(Math.max(last.p,last.o))+"–"+f1(Math.min(last.p,last.o)):"tied"} (${last.y} wk ${last.w})</small>`})}
+  el.innerHTML=`${chip}<span class="mhl">H2H</span><span class="mhr"><b class="${w>l?"w":""}">${esc(A.name)} ${w}</b><i>–</i><b class="${l>w?"w":""}">${l} ${esc(B.name)}</b>${t?` <small>(${t} tied)</small>`:""}</span>${story}<small class="mhs">${L.length} meeting${L.length==1?"":"s"} · last: ${lw?esc(lw)+" won "+f1(Math.max(last.p,last.o))+"–"+f1(Math.min(last.p,last.o)):"tied"} (${last.y} wk ${last.w})</small>`});
+ const mu=$("#mu");if(mu){mu.querySelectorAll(".rotw").forEach(x=>x.remove());mu.querySelectorAll(".mc.hot").forEach(x=>x.classList.remove("hot"))}
+ if(best&&mu&&els.length>1){const card=best.el.closest(".mc");if(card)card.classList.add("hot");const fx=mu.querySelector(".fx");
+  if(fx)fx.insertAdjacentHTML("beforebegin",`<div class="rotw"><span class="rwb">🔥 Rivalry of the week</span><b>${esc(best.A.name)} vs ${esc(best.B.name)}</b><small>${esc(best.H.lab)} · ${esc(best.H.line)}</small></div>`)}}
 function matchups(){const w=S.cur,m=S.wk[w-1]||[],g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
  const sel=`<select id="wsel" aria-label="Week" style="margin-bottom:10px">${S.wk.map((_,i)=>`<option value="${i+1}" ${i+1==w?"selected":""}>Week ${i+1}${i+1==S.state.week&&String(S.L.season)===String(S.state.season)&&S.L.status!=="complete"?" (current)":""}</option>`).join("")}</select>`;
  const fin=S.played.includes(w),showP=!fin,key=S.L.league_id+":"+w,P=showP?PJ[key]:null;if(showP&&!P)loadProj(w);
