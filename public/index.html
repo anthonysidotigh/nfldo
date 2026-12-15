@@ -712,6 +712,21 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  .scroll table.tt td:nth-child(n+3){flex:0 0 calc(100%/var(--sc));max-width:calc(100%/var(--sc));box-sizing:border-box;text-align:left;padding:8px 4px 0 2px;font-size:14px;font-weight:700;overflow:visible}
  .scroll table.tt td:nth-child(n+3)::before{content:attr(data-k);display:block;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#9fb3d9);margin-bottom:2px;white-space:nowrap}
 }
+
+@media(max-width:800px){
+ #br .bt:not(.tbd) .who .av{width:18px!important;height:18px!important;font-size:9px!important;box-shadow:0 0 0 1.5px var(--c,#ffffff40)!important}
+ #br .bt.win:not(.tbd) .who .av{box-shadow:0 0 0 1.5px var(--flag)!important}
+ #br .bt:not(.tbd){padding:4px 6px!important;grid-template-columns:10px 1fr auto!important}
+ #br .bt .sc{font-size:13px!important}
+ #br .res .who .av{width:28px!important;height:28px!important;box-shadow:0 0 0 2px var(--flag)!important}
+ #br .res.loser .who .av{box-shadow:0 0 0 2px #ff9db0!important}
+ #br .res .big{font-size:18px!important}
+ #br .res{padding:6px!important}
+ #br .dct{height:22px!important}
+ #br .dcm{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;box-shadow:0 0 0 1.5px var(--c)!important}
+ #br .dcm .av{width:100%!important;height:100%!important;margin:0!important;font-size:9px!important;box-shadow:none!important}
+ #br .dcn b{font-size:12px!important}#br .dcv{font-size:13px!important}
+}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
