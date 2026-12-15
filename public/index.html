@@ -802,6 +802,21 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .sbc .sbu span{color:#8fa3cc}
 @media(max-width:700px){.sbc{margin:0 0 14px!important;padding:8px 8px 9px!important}.sbc .sbt b{font-size:12px}}
 @media(max-width:700px){#wi .scroll th{letter-spacing:0!important;padding:6px 2px!important;font-size:8.5px!important;text-overflow:clip!important}#wi .scroll th:nth-child(n+3),#wi .scroll td:nth-child(n+3){padding-right:5px!important}}
+
+@media(max-width:700px){
+ .scroll table.rvm{min-width:0!important;table-layout:fixed;width:100%}
+ .scroll table.rvm th,.scroll table.rvm td{padding:5px 1px!important;width:auto!important;overflow:visible!important;text-overflow:clip!important;font-size:10px!important;text-align:center!important}
+ .scroll table.rvm th:first-child,.scroll table.rvm td:first-child{width:30px!important}
+ .scroll table.rvm th:last-child,.scroll table.rvm td:last-child{width:48px!important;padding-right:2px!important}
+ .scroll table.rvm .rvh0{font-size:0!important}
+ .rvm .rvn span{display:none!important}.rvm .rvn{justify-content:center}
+ .rvm .rvn .av,.rvm .rvhc .av{width:22px!important;height:22px!important;font-size:10px!important}
+ .rvm .rvpl{min-width:0!important;display:block;padding:2px 0!important;margin:0 1px;font-size:11px!important}
+ .rvm .rvtot b{font-size:11px!important}
+ .rvm thead th{font-size:8px!important}
+ .rvm .rvr{min-width:0!important}
+}
+@media(max-width:700px){.scroll table.tt[style*="--sc: 4"] td:nth-child(n+3){flex:0 0 25%!important;max-width:25%!important}.scroll table.tt[style*="--sc: 4"] td:nth-child(3){padding-left:20px!important;flex:0 0 25%!important}}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1173,7 +1188,7 @@ function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
  const lab=[...hr.cells].map(c=>c.textContent.trim()),hide=lab.map((x,i)=>i>1&&MHIDE.has(x));
- if(false){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
+ if(lab[0]==="#"&&lab[1]==="Manager"&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
  rows.forEach(r=>[...r.cells].forEach((c,i)=>{if(hide[i])c.dataset.h="1"}));
  [...hr.cells].forEach((c,i)=>{const m=lab[i].match(/^If (win|lose)/i);const o={"Playoff odds":"Odds","Expected wins":"xWins","Recent form":"Form","Toilet bowls":"🚽"}[lab[i]];const v=m?"If "+(m[1]=="win"?"W":"L"):o;if(v)c.dataset.s=v});
  [...hr.cells].forEach((c,i)=>{if(/^(🏆|🚽)$/.test(lab[i]))rows.forEach(r=>{if(r.cells[i])r.cells[i].dataset.w="1"})});
