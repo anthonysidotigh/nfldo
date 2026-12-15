@@ -727,6 +727,20 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #br .dcm .av{width:100%!important;height:100%!important;margin:0!important;font-size:9px!important;box-shadow:none!important}
  #br .dcn b{font-size:12px!important}#br .dcv{font-size:13px!important}
 }
+
+@media(max-width:700px){
+ .scroll table.tt tr{padding:7px 0 6px!important}
+ .scroll table.tt td:nth-child(1){flex:0 0 24px!important;width:24px!important;font-size:16px!important;text-align:center}
+ .scroll table.tt td:nth-child(2){flex:0 0 calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;padding:0 0 0 2px!important}
+ .scroll table.tt td:nth-child(2) .who{gap:7px!important}
+ .scroll table.tt td:nth-child(2) .av{width:24px!important;height:24px!important;font-size:11px!important}
+ .scroll table.tt td:nth-child(2) .wt b{font-size:13px!important;line-height:1.15;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;display:block}
+ .scroll table.tt td:nth-child(2) .wt small{font-size:10px!important;line-height:1.1}
+ .scroll table.tt td:nth-child(n+3){flex:1 1 0!important;max-width:none!important;min-width:0;padding:5px 4px 0 0!important;font-size:12.5px!important;letter-spacing:-.02em;white-space:nowrap!important;text-align:center!important}
+ .scroll table.tt td:nth-child(3){padding-left:24px!important;text-align:left!important}
+ .scroll table.tt td:nth-child(n+3)::before{font-size:8px!important;margin-bottom:1px!important;letter-spacing:.04em!important;overflow:hidden;text-overflow:ellipsis}
+ .scroll table.tt td .stk{min-width:0;padding:1px 6px;font-size:11px}
+}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1104,7 +1118,7 @@ function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
  const lab=[...hr.cells].map(c=>c.textContent.trim()),hide=lab.map((x,i)=>i>1&&MHIDE.has(x));
- if(lab[0]==="#"&&(lab[1]==="Team"||lab[1]==="Manager")&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=5?n:n==6?3:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
+ if(lab[0]==="#"&&(lab[1]==="Team"||lab[1]==="Manager")&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
  rows.forEach(r=>[...r.cells].forEach((c,i)=>{if(hide[i])c.dataset.h="1"}));
  [...hr.cells].forEach((c,i)=>{const m=lab[i].match(/^If (win|lose)/i);const o={"Playoff odds":"Odds","Expected wins":"xWins","Recent form":"Form","Toilet bowls":"🚽"}[lab[i]];const v=m?"If "+(m[1]=="win"?"W":"L"):o;if(v)c.dataset.s=v});
  [...hr.cells].forEach((c,i)=>{if(/^(🏆|🚽)$/.test(lab[i]))rows.forEach(r=>{if(r.cells[i])r.cells[i].dataset.w="1"})});
@@ -1664,7 +1678,7 @@ function drawWhatIf(){const el=$("#wi");if(!el)return;if(!PL){el.innerHTML='<div
  if(S.played.length<1){el.innerHTML='<div class="msg">Needs at least one finished week.</div>';return}
  const rows=whatIf(),rec=(w,l,t)=>`${w}-${l}${t?"-"+t:""}`,mv=d=>d>0?`<span class="pos">▲ ${d}</span>`:d<0?`<span class="neg">▼ ${-d}</span>`:'<span class="note">–</span>';
  const gain=[...rows].sort((a,b)=>(b.ar-b.rk)-(a.ar-a.rk))[0];
- el.innerHTML=`<div class="card scroll"><p class="note">Every team plays its best possible starting lineup each week (from the players on its roster that week), then the whole regular season is replayed head to head. It shows where everyone would have finished with perfect lineups.</p><table><tr><th>#</th><th>Team</th><th>Actual</th><th>Move</th><th>Max rec.</th><th>Actual rec.</th><th>Max PF</th><th>Bench</th></tr>${rows.map(r=>`<tr><td class="rank num">${r.rk}</td><td class="team">${nm(r.t)}</td><td>${r.ar}</td><td>${mv(r.ar-r.rk)}</td><td>${rec(r.w,r.l,r.tt)}</td><td>${rec(r.t.w,r.t.l,r.t.t)}</td><td>${f1(r.pf)}</td><td class="${r.opt>=.05?"neg":""}">${r.opt>=.05?"−"+f1(r.opt):"–"}</td></tr>`).join("")}</table>${gain&&gain.ar-gain.rk>0?`<p class="note" style="margin-top:10px"><b>${esc(gain.t.name)}</b> had the most to regret, moving from ${gain.ar}${["st","nd","rd"][gain.ar-1]||"th"} to ${gain.rk}${["st","nd","rd"][gain.rk-1]||"th"} with perfect lineups.</p>`:""}</div>`}
+ el.innerHTML=`<div class="card scroll"><p class="note">Every team plays its best possible starting lineup each week (from the players on its roster that week), then the whole regular season is replayed head to head. It shows where everyone would have finished with perfect lineups.</p><table><tr><th>#</th><th>Team</th><th>Finish</th><th>Move</th><th>Max rec.</th><th>Record</th><th>Max PF</th><th>Bench</th></tr>${rows.map(r=>`<tr><td class="rank num">${r.rk}</td><td class="team">${nm(r.t)}</td><td>${r.ar}</td><td>${mv(r.ar-r.rk)}</td><td>${rec(r.w,r.l,r.tt)}</td><td>${rec(r.t.w,r.t.l,r.t.t)}</td><td>${f1(r.pf)}</td><td class="${r.opt>=.05?"neg":""}">${r.opt>=.05?"−"+f1(r.opt):"–"}</td></tr>`).join("")}</table>${gain&&gain.ar-gain.rk>0?`<p class="note" style="margin-top:10px"><b>${esc(gain.t.name)}</b> had the most to regret, moving from ${gain.ar}${["st","nd","rd"][gain.ar-1]||"th"} to ${gain.rk}${["st","nd","rd"][gain.rk-1]||"th"} with perfect lineups.</p>`:""}</div>`}
 function pendFrac(x){const st=(x.starters||[]).filter(id=>id&&id!=="0"),pp=x.players_points||{};return st.length?st.filter(id=>!(pp[id]>0)).length/st.length:1}
 const PJ={};
 async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
