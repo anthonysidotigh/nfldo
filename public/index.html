@@ -667,6 +667,34 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 .stk{display:inline-block;min-width:34px;text-align:center;font-weight:800;font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff14}
 .stk.W{background:#22d3ee26;color:#22d3ee}.stk.L{background:#ff9db026;color:#ff9db0}.stk.T{background:#ffffff1f;color:#cbd5e1}
+
+.dgr{font-weight:800;font-size:20px;text-align:right}
+.dgr.gA{color:#34d399!important}.dgr.gB{color:#22d3ee!important}.dgr.gC{color:#fbbf24!important}.dgr.gD{color:#fb923c!important}.dgr.gF{color:#ff7a90!important}
+@media(max-width:800px){
+ #br{--av:24px}
+ #br .card{padding:12px 12px 8px!important}
+ #br .bth{margin:0 0 4px!important;font-size:18px}
+ #br .bk{align-items:center!important;gap:8px!important;grid-template-columns:1fr 1fr .95fr!important}
+ #br .bc{justify-content:center}
+ #br .bh{font-size:10px!important;margin:0 0 3px!important}
+ #br .bg .bgt{display:none!important}
+ #br .bg{margin:0 0 6px!important}
+ #br .bt:not(.tbd){padding:5px 6px!important;min-height:0}
+ #br .bt:not(.tbd) .who .av{width:24px!important;height:24px!important}
+ #br .bt .sc{font-size:14px!important}
+ #br .bt.tbd{padding:5px 6px!important;font-size:11px!important}
+ #br .res{padding:8px 6px!important}
+ #br .res .big{font-size:22px!important}
+ #br .res .lab{font-size:9px!important}
+ #br .res .who .av{width:34px!important;height:34px!important}
+ #br .res .wt b{font-size:11px!important}
+ #br .oh{margin:2px 0 0!important;font-size:14px!important}
+ #br .dc .dcr{min-height:0!important}
+ #br .dct{height:26px!important}
+ #br .dcm{width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important}
+ #br .dcn b{font-size:12px!important}
+ #br .dcv{font-size:14px!important}
+}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1087,12 +1115,23 @@ function computePower(){const T=S.T,n=T.length,last=S.played[S.played.length-1],
  const W=usePL?{rs:.25,ap:.15,colley:.2,rost:.4}:{rs:.4,ap:.25,colley:.35,rost:0};
  T.forEach(t=>t.power=100*(W.rs*nzf(T,"rs",t.rs)+W.ap*nzf(T,"ap",t.ap)+W.colley*nzf(T,"colley",t.colley)+(usePL?W.rost*nzf(T,"rost",t.rost):0)));
  [...T].sort((a,b)=>b.power-a.power).forEach((t,i)=>t.nrank=i+1)}
+const GR=[[1.5,"A+"],[1.1,"A"],[.8,"A-"],[.5,"B+"],[.25,"B"],[0,"B-"],[-.25,"C+"],[-.5,"C"],[-.8,"C-"],[-1.1,"D+"],[-1.4,"D"],[-1.7,"D-"]];
+const gradeZ=z=>{for(const[k,g]of GR)if(z>=k)return g;return"F"},gradeS=g=>gradeZ((g-50)/25);
+function draftGrades(L){const T=S.T,n=T.length,sl=L.roster_positions||[],rep={};
+ const cnt={};sl.forEach(x=>{const e=ELIG[x];if(!e)return;const sk=e.filter(p=>["QB","RB","WR","TE"].includes(p));(sk.length?sk:e).forEach(p=>cnt[p]=(cnt[p]||0)+1/(sk.length||e.length))});
+ const all={};T.forEach(t=>t.dpool.forEach(p=>(all[p.pos]??=[]).push(p.v)));
+ for(const pos in all){const a=all[pos].sort((x,y)=>y-x),k=Math.min(a.length-1,Math.round(n*(cnt[pos]||.5)));rep[pos]=a[k]||0}
+ T.forEach(t=>{const pool=t.dpool.map(p=>({...p,v:Math.max(0,p.v-(rep[p.pos]||0))})),x=lineup(sl,pool,5),top=Math.max(0,...pool.map(p=>p.v));
+  t.dscore=x.tot+.3*x.bench+.25*top;t.best=t.dpool.slice().sort((a,b)=>b.v-a.v)[0]});
+ const a=T.map(t=>t.dscore),m=a.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/n)||1;
+ T.forEach(t=>{t.dz=(t.dscore-m)/sd;t.dg=gradeZ(t.dz)});
+ [...T].sort((a,b)=>b.dscore-a.dscore).forEach((t,i)=>t.drank=i+1)}
 async function loadDraft(){const L=S.L;try{const ds=await get(`/league/${L.league_id}/drafts`),d=ds.find(x=>x.status=="complete");
  if(!d){if(S.L===L)S.dstate="none";return}
  const picks=await get(`/draft/${d.draft_id}/picks`);if(S.L!==L)return;const n=S.T.length,auc=d.type=="auction";
- S.T.forEach(t=>{const pool=picks.filter(p=>p.roster_id==t.id&&p.metadata&&!["K","DEF"].includes(p.metadata.position)).map(p=>({pos:p.metadata.position,pick:p.pick_no,name:(p.metadata.first_name||"")[0]+". "+(p.metadata.last_name||""),v:auc?(+p.metadata.amount||0):100/(1+(p.pick_no-1)/(1.5*n))}));
-  const x=lineup(L.roster_positions,pool,5);t.dscore=x.tot+.2*x.bench;t.best=pool.sort((a,b)=>b.v-a.v)[0]});
- [...S.T].sort((a,b)=>b.dscore-a.dscore).forEach((t,i)=>t.drank=i+1);S.dstate="done"}catch(e){if(S.L===L)S.dstate="none"}}
+ S.T.forEach(t=>{t.dpool=picks.filter(p=>p.roster_id==t.id&&p.metadata&&!["K","DEF"].includes(p.metadata.position)).map(p=>({pos:p.metadata.position,pick:p.pick_no,name:(p.metadata.first_name||"")[0]+". "+(p.metadata.last_name||""),v:auc?(+p.metadata.amount||0):100/(1+(p.pick_no-1)/(1.5*n))}))});
+ draftGrades(L);
+ S.dstate="done"}catch(e){if(S.L===L)S.dstate="none"}}
 function simulate(){const T=S.T,n=T.length,L=S.L,rem=[];
  for(let w=1;w<=S.wk.length;w++){if(S.played.includes(w))continue;const g={};(S.wk[w-1]||[]).forEach(x=>{if(x.matchup_id!=null)(g[x.matchup_id]??=[]).push(x.roster_id)});const pairs=Object.values(g).filter(p=>p.length==2);if(pairs.length)rem.push({w,pairs})}
  if(!rem.length)return null;
@@ -1561,14 +1600,14 @@ function power(){const hasR=S.played.length>0,hasD=S.dstate=="done";let mode=S.p
  if(hasR)computePower();
  const tog=hasR?`<div class="years" style="margin-bottom:14px" role="group" aria-label="Ranking basis"><button type="button" data-m="now" aria-pressed="${mode=="now"}">Current</button><button type="button" data-m="draft" aria-pressed="${mode=="draft"}">At the draft</button></div>`:"";
  if(mode=="draft"){if(!hasD)return tog+`<div class="msg">${S.dstate=="loading"?"Loading draft results…":"No completed draft found for this league."}</div>`;
-  const R=[...S.T].sort((a,b)=>a.drank-b.drank),mx=R[0].dscore||1,sc=t=>100*t.dscore/mx,tr=tiers(R,"dscore"),rc=t=>`${t.w}-${t.l}${t.t?"-"+t.t:""}`;
-  const dchart=dotChart(R.map((t,i)=>({t,v:sc(t),col:"#fff",tip:`<b>${esc(t.name)}</b>Tier ${tr[i]} · Draft strength ${Math.round(sc(t))}<br>${t.best?"Top pick: "+esc(t.best.name)+" ("+t.best.pos+", pick "+t.best.pick+")":""}${hasR?"<br>Now #"+t.nrank+" in the power rankings":""}`})),{min:0,max:100,zero:0,fmt:v=>Math.round(v),ticks:[0,25,50,75,100]});
-  return tog+`<div class="card"><h3 class="dch">Draft power chart</h3><p class="note" style="margin:0 0 8px">Each team’s draft-day strength, scaled so the best draft is 100. Hover or tap a row for the detail.</p>${dchart}</div><div class="card scroll"><table><tr><th>#</th><th>Team</th><th>Record</th><th>Top pick</th><th>Draft strength</th>${hasR?"<th>Now</th>":""}</tr>${R.map((t,i)=>`<tr><td class="rank num">${t.drank}</td><td class="team">${nm(t)}<span class="chip">Tier ${tr[i]}</span></td><td>${hasR?rc(t):"–"}</td><td>${t.best?esc(t.best.name)+" <small>("+t.best.pos+", pick "+t.best.pick+")</small>":"–"}</td><td><b>${Math.round(sc(t))}</b></td>${hasR?`<td>#${t.nrank} ${mv(t.drank-t.nrank)}</td>`:""}</tr>`).join("")}</table>
- <details style="margin-top:12px"><summary>How these rankings work</summary><p class="note" style="margin-top:8px">Draft-day strength: your best possible starting lineup using each pick’s draft value (earlier picks and bigger auction bids count for more), plus a small credit for bench depth. It ignores everything that happened after the draft. Scores are scaled so the strongest draft is 100, and tiers split the list at the biggest gaps. <b>Now</b> shows where the team sits in the current power rankings and how far it has moved since the draft.</p></details></div>`}
+  const R=[...S.T].sort((a,b)=>a.drank-b.drank),sc=t=>Math.max(0,Math.min(100,50+25*t.dz));
+  const dchart=dotChart(R.map(t=>({t,v:sc(t),col:"#fff",tip:`<b>${esc(t.name)}</b>Draft grade ${t.dg}<br>${t.best?"Top pick: "+esc(t.best.name)+" ("+t.best.pos+", pick "+t.best.pick+")":""}${hasR?"<br>Now #"+t.nrank+" in the power rankings":""}`})),{min:0,max:100,zero:0,fmt:()=>"",ticks:[2,50,98],tf:v=>gradeS(v)});
+  const dch=dchart.replace(/<div class="dcv" style="color:[^"]*"><\/div>/g,"@@").split("@@").map((x,i,arr)=>i<arr.length-1?x+`<div class="dcv dgr g${R[i].dg[0]}">${R[i].dg}</div>`:x).join("");
+  return tog+`<div class="card"><h3 class="dch">Draft grades</h3><p class="note" style="margin:0 0 8px">Each team’s draft-day grade, ranked best to worst. Hover or tap a row for the detail.</p>${dch}
+ <details style="margin-top:12px"><summary>How these rankings work</summary><p class="note" style="margin-top:8px">Every pick gets a draft value (earlier picks and bigger auction bids count for more). That value is then measured against the replacement level at its position, so a top running back counts for more than a kicker-level pick, and the best lineup each team could start is scored on how far above replacement it is. Bench depth and having a true star pick add a smaller credit. Teams are graded on a curve against the rest of the league, from A+ down to F, so the grade shows how a draft compares with the others, not against an absolute scale. It ignores everything that happened after the draft.</p></details></div>`}
  const R=[...S.T].sort((a,b)=>b.power-a.power),tr=tiers(R,"power");
  const pchart=dotChart(R.map((t,i)=>({t,v:t.power,col:"#fff",tip:`<b>${esc(t.name)}</b>Tier ${tr[i]} · Power ${Math.round(t.power)}<br>Record ${t.w}-${t.l}${t.t?"-"+t.t:""}<br>Recent form ${f1(t.rs)}${PL?"<br>Lineup pts "+f1(t.rost):""}`})),{min:0,max:100,zero:0,fmt:v=>Math.round(v),ticks:[0,25,50,75,100]});
- return tog+`<div class="card"><h3 class="dch">Power chart</h3><p class="note" style="margin:0 0 8px">Each team’s power score out of 100. Hover or tap a row for the detail.</p>${pchart}</div><div class="card scroll"><table><tr><th>#</th><th>Team</th><th>Record</th><th>Recent form</th><th>Lineup pts</th><th>Power</th>${hasD?"<th>Since draft</th>":""}</tr>${R.map((t,i)=>`<tr><td class="rank num">${i+1}</td><td class="team">${nm(t)}<span class="chip">Tier ${tr[i]}</span></td><td>${t.w}-${t.l}${t.t?"-"+t.t:""}</td><td>${f1(t.rs)}</td><td>${PL?f1(t.rost):"…"}</td><td><b>${Math.round(t.power)}</b></td>${hasD?`<td>${mv(t.drank-t.nrank)}</td>`:""}</tr>`).join("")}</table>
- <details style="margin-top:12px"><summary>How these rankings work</summary><p class="note" style="margin-top:8px">Each part is scaled 0–100 against the rest of the league, then blended. <b>Recent form (25%)</b>: scoring average where each older week counts 15% less. <b>All-play (15%)</b>: record against every team every week, which removes schedule luck. <b>Colley rating (20%)</b>: a win/loss rating that credits beating strong opponents. <b>Lineup strength (40%)</b>: the best starting lineup each roster can field today, using every player’s recent points in your league’s scoring, with players who are out or on IR discounted or removed. Roster moves and injuries move this part as soon as they happen. While the player database loads, the other three parts are used on their own. Tiers split the list at the biggest gaps in score.</p></details></div>`}
+ return tog+`<div class="card"><h3 class="dch">Power chart</h3><p class="note" style="margin:0 0 8px">Each team’s power score out of 100. Hover or tap a row for the detail.</p>${pchart}<details style="margin-top:12px"><summary>How these rankings work</summary><p class="note" style="margin-top:8px">Each part is scaled 0–100 against the rest of the league, then blended. <b>Recent form (25%)</b>: scoring average where each older week counts 15% less. <b>All-play (15%)</b>: record against every team every week, which removes schedule luck. <b>Colley rating (20%)</b>: a win/loss rating that credits beating strong opponents. <b>Lineup strength (40%)</b>: the best starting lineup each roster can field today, using every player’s recent points in your league’s scoring, with players who are out or on IR discounted or removed. Roster moves and injuries move this part as soon as they happen. While the player database loads, the other three parts are used on their own. Tiers split the list at the biggest gaps in score.</p></details></div>`}
 
 function luckIndex(){if(S.played.length<2)return'<div class="msg">Luck needs at least two finished weeks.</div>';
  const R=[...S.T].sort((a,b)=>b.luck-a.luck),rec=t=>`${t.w}-${t.l}${t.t?"-"+t.t:""}`;
