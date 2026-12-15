@@ -818,6 +818,25 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 }
 @media(max-width:700px){.scroll table.tt[style*="--sc: 4"] td:nth-child(n+3){flex:0 0 25%!important;max-width:25%!important}.scroll table.tt[style*="--sc: 4"] td:nth-child(3){padding-left:20px!important;flex:0 0 25%!important}}
 @media(max-width:700px){.card.scroll:not(.chart){padding:4px 12px 4px 8px!important}.scroll table:not(.tt):not(.rvm) th:last-child,.scroll table:not(.tt):not(.rvm) td:last-child{padding-right:8px!important}.scroll table:not(.tt):not(.rvm) td:nth-child(n+3){font-size:11.5px!important;padding-left:1px!important}}
+
+@media(max-width:700px){
+ .scroll table.at1{table-layout:fixed;width:100%}
+ .scroll table.at1 th,.scroll table.at1 td{padding:6px 1px!important;text-align:center!important;font-size:9.5px!important;letter-spacing:-.02em!important;overflow:visible!important;text-overflow:clip!important}
+ .scroll table.at1 th{font-size:8px!important}
+ .scroll table.at1 th[data-s]::after{font-size:8px!important}
+ .scroll table.at1 td:nth-child(1),.scroll table.at1 th:nth-child(1){width:17px!important;padding-left:0!important;font-size:11px!important}
+ .scroll table.at1 th:nth-child(2),.scroll table.at1 td:nth-child(2){width:auto!important;text-align:left!important;padding-left:4px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .scroll table.at1 td:nth-child(2) .who{gap:4px!important;display:flex}
+ .scroll table.at1 td:nth-child(2) .av{width:18px!important;height:18px!important;font-size:9px!important}
+ .scroll table.at1 td:nth-child(2) .wt b{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ .scroll table.at1 th:nth-child(3),.scroll table.at1 td:nth-child(3){width:20px!important}
+ .scroll table.at1 th:nth-child(4),.scroll table.at1 td:nth-child(4){width:44px!important}
+ .scroll table.at1 th:nth-child(5),.scroll table.at1 td:nth-child(5){width:35px!important}
+ .scroll table.at1 th:nth-child(6),.scroll table.at1 td:nth-child(6),.scroll table.at1 th:nth-child(7),.scroll table.at1 td:nth-child(7){width:43px!important}
+ .scroll table.at1 th:nth-child(8),.scroll table.at1 td:nth-child(8),.scroll table.at1 th:nth-child(9),.scroll table.at1 td:nth-child(9){width:14px!important}
+ .scroll table.at1 th:nth-child(10),.scroll table.at1 td:nth-child(10){width:22px!important;padding-right:4px!important}
+}
+@media(max-width:700px){.scroll table.at1 td:nth-child(5),.scroll table.at1 td:nth-child(6),.scroll table.at1 td:nth-child(7){font-size:9px!important;letter-spacing:-.04em!important}}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1017,7 +1036,7 @@ async function renderPage(){const L0=S.L;
  const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${regOver?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="wi" hidden><div class="msg">Loading…</div></div><div id="tr" hidden></div>`,"League race");
  const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,tb,br,dr,trd,hall].filter(Boolean);
  app.innerHTML='<div id="rc"></div><div id="sn"></div>'+order.map(x=>x.html).join("");
- $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","wi","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
+ $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;NFS.set({tt:b.dataset.t});$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","wi","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
  $("#jump").innerHTML=order.map(x=>`<a class="tab" href="#${x.id}">${x.nav}</a>`).join("");
  if(done)loadActual();
  loadSeasonTrades(L0);if(isCur)loadDraftBoard(L0);
@@ -1189,7 +1208,7 @@ function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
  const lab=[...hr.cells].map(c=>c.textContent.trim()),hide=lab.map((x,i)=>i>1&&MHIDE.has(x));
- if(lab[0]==="#"&&lab[1]==="Manager"&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
+ if(lab[0]==="#"&&lab[1]==="Manager"&&lab.length>3){t.classList.add("at1");const sh={"Seasons":"Szn","Record":"Rec","Win %":"Win%","Playoffs":"PO"};[...hr.cells].forEach((c,i)=>{if(sh[lab[i]])c.dataset.s=sh[lab[i]]});hide.fill(false)}
  rows.forEach(r=>[...r.cells].forEach((c,i)=>{if(hide[i])c.dataset.h="1"}));
  [...hr.cells].forEach((c,i)=>{const m=lab[i].match(/^If (win|lose)/i);const o={"Playoff odds":"Odds","Expected wins":"xWins","Recent form":"Form","Toilet bowls":"🚽"}[lab[i]];const v=m?"If "+(m[1]=="win"?"W":"L"):o;if(v)c.dataset.s=v});
  [...hr.cells].forEach((c,i)=>{if(/^(🏆|🚽)$/.test(lab[i]))rows.forEach(r=>{if(r.cells[i])r.cells[i].dataset.w="1"})});
@@ -1203,15 +1222,23 @@ new MutationObserver(()=>labelTables(app)).observe(app,{childList:true,subtree:t
  try{const f=(o)=>new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",...o}).format(T);const tz=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",timeZoneName:"short"}).formatToParts(T).find(x=>x.type==="timeZoneName").value;const d=document.querySelector("#sbd");if(d)d.textContent=f({weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+f({hour:"numeric",minute:"2-digit",hour12:true}).replace(/\s?([ap])m/i,(m,x)=>x.toLowerCase()+"m")+" "+tz+" kickoff"}catch(e){}
  tick();setInterval(tick,1000)})();
 const DEFAULT_LEAGUE="1375130186369994752";
+const NFS={k:"nfldo_state",get(){try{return JSON.parse(sessionStorage.getItem(this.k))||{}}catch(e){return{}}},set(o){try{sessionStorage.setItem(this.k,JSON.stringify(Object.assign(this.get(),o)))}catch(e){}},on:true};
+const RST=(()=>{try{const n=performance.getEntriesByType("navigation")[0];return n&&n.type==="reload"?NFS.get():{}}catch(e){return{}}})();
+if(RST.sy){NFS.on=false;try{history.scrollRestoration="manual"}catch(e){}}
+addEventListener("scroll",()=>{if(!NFS.on)return;clearTimeout(NFS.t);NFS.t=setTimeout(()=>NFS.set({sy:Math.round(scrollY)}),150)},{passive:true});
+function restoreView(r){let n=0,ok=0,tabDone=!r.tt;const t=setInterval(()=>{n++;
+ if(!tabDone){const b=document.querySelector('#tt button[data-t="'+r.tt+'"]');if(b){if(r.pm&&r.tt==="pw")S.pmode=r.pm;b.click();if(r.pm&&r.tt==="pw")try{drawPower()}catch(e){}tabDone=true}}
+ if(tabDone&&r.sy){const max=document.documentElement.scrollHeight-innerHeight;if(max>=r.sy-5){scrollTo(0,r.sy);ok++}}
+ if(n>40||(tabDone&&(!r.sy||ok>=3))){clearInterval(t);NFS.on=true}},250)}
 (async()=>{busy("Loading the NFLDO league…");
  try{const by={};let id=DEFAULT_LEAGUE;
   for(let n=0;n<8&&id&&id!="0";n++){const l=await get("/league/"+id);if(!l)break;by[l.season]=l;id=l.previous_league_id}
   await discoverOlder(by);
   const yrs=Object.keys(by).sort().reverse();if(!yrs.length)throw new Error("League not found.");window.LGS={by,yrs};
-  const box=$("#s");let cur=yrs[0];
+  const box=$("#s");let cur=(RST.y&&(RST.y==="all"||RST.y==="news"||yrs.includes(RST.y)))?RST.y:yrs[0];
   box.innerHTML=`<button type="button" class="labtab" data-y="news" aria-pressed="false" title="News" aria-label="News"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3h11A1.5 1.5 0 0 1 18 4.5V8h1.5A1.5 1.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-12A1 1 0 0 1 4 4.5zM6 5.5v12a.5.5 0 0 0 .5.5H16V5.5zm12 4.5v7.5a.5.5 0 0 0 .5.5.5.5 0 0 0 .5-.5V10zM7.5 7.5h6v2h-6zm0 3.5h6v1.2h-6zm0 2.3h6v1.2h-6zm0 2.3h4v1.2h-4z"/></svg></button><button type="button" data-y="all" aria-pressed="false">All time</button>`+yrs.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y==cur}">${y}</button>`).join("");
-  const go=async y=>{cur=y;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.y==y));if(y==="all"){await showAllTime(by,yrs);return}if(y==="news"){showNews(by[yrs[0]]);return}$(".layout").classList.remove("noaside");$("#feed").hidden=false;const l=by[y];$("#ttl").textContent=l.name;$(".sub").textContent=l.season+" season · League insights powered by Sleeper";document.title=l.name+" · NFLDO";S.rsel=undefined;await loadLeague(l)};
-  box.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.y!=cur)go(b.dataset.y)};await go(cur)}
+  const go=async y=>{cur=y;if(!(window.__fg===undefined&&RST.y)){NFS.set({y,sy:0,tt:null,pm:null})}window.__fg=1;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.y==y));if(y==="all"){await showAllTime(by,yrs);return}if(y==="news"){showNews(by[yrs[0]]);return}$(".layout").classList.remove("noaside");$("#feed").hidden=false;const l=by[y];$("#ttl").textContent=l.name;$(".sub").textContent=l.season+" season · League insights powered by Sleeper";document.title=l.name+" · NFLDO";S.rsel=undefined;await loadLeague(l)};
+  box.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.y!=cur)go(b.dataset.y)};await go(cur);if(RST.y)restoreView(RST)}
  catch(e){busy("Couldn’t load the NFLDO league ("+esc(e.message)+").")}})();
 
 const av=t=>t.av?`<img class="av" src="${esc(t.av)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="av">${esc((t.mgr||t.name||"?")[0].toUpperCase())}</span>`;
@@ -1619,7 +1646,7 @@ function drawATHall(rows,ex,A){const el=$("#athf");if(!el)return;let LG=[];const
 const tname2=x=>`<b>${esc(x.t)}</b>`;
 function tiers(R,key){const k=R.length>=8?3:2,g=R.slice(1).map((t,i)=>[R[i][key]-t[key],i]).sort((a,b)=>b[0]-a[0]).slice(0,k).map(x=>x[1]);let tr=1;return R.map((t,i)=>{const x=tr;if(g.includes(i))tr++;return x})}
 const mv=d=>d>0?`<span class="pos">▲${d}</span>`:d<0?`<span class="neg">▼${-d}</span>`:"–";
-function drawPower(){const el=$("#pw");if(!el)return;el.innerHTML=power();el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.pmode=b.dataset.m;drawPower()})}
+function drawPower(){const el=$("#pw");if(!el)return;el.innerHTML=power();el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.pmode=b.dataset.m;NFS.set({pm:S.pmode});drawPower()})}
 function power(){const hasR=S.played.length>0,hasD=S.dstate=="done";let mode=S.pmode||(hasR?"now":"draft");if(!hasR)mode="draft";
  if(hasR)computePower();
  const tog=hasR?`<div class="years" style="margin-bottom:14px" role="group" aria-label="Ranking basis"><button type="button" data-m="now" aria-pressed="${mode=="now"}">Current</button><button type="button" data-m="draft" aria-pressed="${mode=="draft"}">At the draft</button></div>`:"";
