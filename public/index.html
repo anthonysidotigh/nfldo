@@ -1767,9 +1767,9 @@ function fillH2H(){const els=document.querySelectorAll("#mu .mh");if(!els.length
  els.forEach(el=>{const A=S.by[el.dataset.a],B=S.by[el.dataset.b];if(!A||!B)return;const oa=A.roster&&A.roster.owner_id,ob=B.roster&&B.roster.owner_id;if(!oa||!ob||oa===ob)return;
   const L=H2HG.filter(g=>(g.a===oa&&g.b===ob)||(g.a===ob&&g.b===oa)).map(g=>g.a===oa?{y:g.y,w:g.w,p:g.pa,o:g.pb}:{y:g.y,w:g.w,p:g.pb,o:g.pa});
   const H=h2hHeat(A,B,L,rk),chip=`<span class="mhh">${H.lab}</span>`,story=`<small class="mhs mhq">${esc(H.line)}</small>`;el.dataset.heat=H.s;if(!best||H.s>best.s)best={s:H.s,el,A,B,H};
-  if(!L.length){el.innerHTML=chip+'<span class="mhl">H2H</span><span class="mhr">First ever meeting</span>'+story;return}
+  el.dataset.lab=H.lab;if(!L.length){el.innerHTML='<span class="mhl">H2H</span><span class="mhr">First ever meeting</span>';return}
   let w=0,l=0,t=0;L.forEach(g=>{if(g.p>g.o)w++;else if(g.p<g.o)l++;else t++});const last=L[L.length-1],lw=last.p>last.o?A.name:last.p<last.o?B.name:null;
-  el.innerHTML=`${chip}<span class="mhl">H2H</span><span class="mhr"><b class="${w>l?"w":""}">${esc(A.name)} ${w}</b><i>–</i><b class="${l>w?"w":""}">${l} ${esc(B.name)}</b>${t?` <small>(${t} tied)</small>`:""}</span>${story}<small class="mhs">${L.length} meeting${L.length==1?"":"s"} · last: ${lw?esc(lw)+" won "+f1(Math.max(last.p,last.o))+"–"+f1(Math.min(last.p,last.o)):"tied"} (${last.y} wk ${last.w})</small>`});
+  el.innerHTML=`<span class="mhl">H2H</span><span class="mhr"><b class="${w>l?"w":""}">${esc(A.name)} ${w}</b><i>–</i><b class="${l>w?"w":""}">${l} ${esc(B.name)}</b>${t?` <small>(${t} tied)</small>`:""}</span>`});
  const mu=$("#mu");if(mu){mu.querySelectorAll(".rotw").forEach(x=>x.remove());mu.querySelectorAll(".mc.hot").forEach(x=>x.classList.remove("hot"))}
  if(best&&mu&&els.length>1){const card=best.el.closest(".mc");if(card)card.classList.add("hot");const fx=mu.querySelector(".fx");
   if(fx)fx.insertAdjacentHTML("beforebegin",`<div class="rotw"><span class="rwb">🔥 Rivalry of the week</span><b>${esc(best.A.name)} vs ${esc(best.B.name)}</b><small>${esc(best.H.lab)} · ${esc(best.H.line)}</small></div>`)}}
