@@ -664,6 +664,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #br .dca{display:none}#br .dct{height:32px}#br .dcm{width:26px;height:26px;margin:-13px 0 0 -13px}
  #br .oh{margin:6px 0 2px}
 }
+
+.stk{display:inline-block;min-width:34px;text-align:center;font-weight:800;font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff14}
+.stk.W{background:#22d3ee26;color:#22d3ee}.stk.L{background:#ff9db026;color:#ff9db0}.stk.T{background:#ffffff1f;color:#cbd5e1}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -861,16 +864,16 @@ async function renderPage(){const L0=S.L;
   dr=isCur?P("draft","Draft","Draft report card",'<div id="dft"><div class="msg">Loading…</div></div>',"How the picks are paying off"):null,
   trd=P("trades","Trade ledger","Trade ledger",'<div id="trl"><div class="msg">Loading…</div></div>',"Season on season"),
   hall=P("hall","Hall of fame","Hall of fame &amp; shame",'<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· 18 awards of fame and 18 of shame · updates after every matchweek</span></summary><div id="hf" style="margin-top:10px"><div class="msg">Loading…</div></div></details>',"The banter");
- const tabs=done?[["st","Standings"],["pw","Power rankings"],["lk","Luck index"],["tr","Trends"]]:[["st","Standings"],["pw","Power rankings"],["ol","Playoff odds"],["lk","Luck index"],["tr","Trends"]];
- const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${done?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="tr" hidden></div>`,"League race");
+ const tabs=done?[["st","Standings"],["pw","Power rankings"],["lk","Luck index"],["wi","What could’ve been"],["tr","Trends"]]:[["st","Standings"],["pw","Power rankings"],["ol","Playoff odds"],["lk","Luck index"],["wi","What could’ve been"],["tr","Trends"]];
+ const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${done?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="wi" hidden><div class="msg">Loading…</div></div><div id="tr" hidden></div>`,"League race");
  const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,tb,br,dr,trd,hall].filter(Boolean);
  app.innerHTML='<div id="rc"></div><div id="sn"></div>'+order.map(x=>x.html).join("");
- $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
+ $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","wi","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
  $("#jump").innerHTML=order.map(x=>`<a class="tab" href="#${x.id}">${x.nav}</a>`).join("");
  if(done)loadActual();
  loadSeasonTrades(L0);if(isCur)loadDraftBoard(L0);
- startLive();drawSnapshot();drawPower();drawMatchups();drawTrends();loadDraft().then(drawPower);
- try{await players();drawPower();drawSnapshot();drawHall();drawMatchups();if(S.L===L0){buildIdx();startEspn()}drawFeed()}catch(e){}
+ startLive();drawSnapshot();drawPower();drawWhatIf();drawMatchups();drawTrends();loadDraft().then(drawPower);
+ try{await players();drawPower();drawWhatIf();drawSnapshot();drawHall();drawMatchups();if(S.L===L0){buildIdx();startEspn()}drawFeed()}catch(e){}
  if(!done)setTimeout(()=>{drawOutlook();drawBracket()},0)}
 const TQUIET=["Not a single trade. The trade button is gathering dust and so is everyone’s imagination.","Zero trades. The group chat was apparently just for memes.","Nobody traded all season. A league of hoarders.","No trades. Everyone thought they were already winning the trade.","Crickets. Not one manager could be bothered to send an offer."];
 
@@ -1572,9 +1575,22 @@ function luckIndex(){if(S.played.length<2)return'<div class="msg">Luck needs at 
  const mx=Math.max(1,Math.ceil(Math.max(...R.map(t=>Math.abs(t.luck)))*2)/2),lf=v=>(v>0?"+":"")+v.toFixed(1),
   chart=dotChart(R.map(t=>({t,v:t.luck,col:t.luck>=0?"#22d3ee":"#ff9db0",tip:`<b>${esc(t.name)}</b>Record ${rec(t)}<br>Expected wins ${t.xw.toFixed(1)}<br>Luck ${lf(t.luck)} wins`})),{min:-mx,max:mx,zero:0,fmt:lf,ticks:[-mx,0,mx],tf:lf});
  return`<div class="card"><h3 class="dch">Luck chart</h3><p class="note" style="margin:0 0 8px">Right of the line the schedule helped, left of it the schedule hurt. Hover or tap a row for the detail.</p>${chart}</div><div class="card scroll"><p class="note">Actual wins minus the wins your scoring should have earned (your record against every team, every week). Green means the schedule helped, red means it hurt.</p><table><tr><th>#</th><th>Team</th><th>Record</th><th>Expected wins</th><th>Luck</th></tr>${R.map((t,i)=>`<tr><td class="rank num">${i+1}</td><td class="team">${nm(t)}</td><td>${rec(t)}</td><td>${t.xw.toFixed(1)}</td><td class="${t.luck>=0?"pos":"neg"}">${t.luck>0?"+":""}${t.luck.toFixed(1)}</td></tr>`).join("")}</table></div>`}
+function regWeeks(){const ps=+((S.L.settings||{}).playoff_week_start)||0,r=S.played.filter(w=>!ps||w<ps);return r.length?r:S.played}
+function wlHist(t){const out=[];regWeeks().forEach(w=>{const m=S.wk[w-1]||[],x=m.find(z=>z.roster_id===t.id);if(!x)return;const o=m.find(z=>z!==x&&z.matchup_id===x.matchup_id&&x.matchup_id!=null);if(!o||!(x.points+o.points>0))return;out.push(x.points>o.points?"W":x.points<o.points?"L":"T")});return out}
+function streakOf(t){const h=wlHist(t);if(!h.length)return{c:"",n:0};const c=h[h.length-1];let n=0;for(let i=h.length-1;i>=0&&h[i]===c;i--)n++;return{c,n}}
 function standings(){const r=[...S.T].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf);
- return`<div class="card scroll"><table><tr><th>#</th><th>Team</th><th>W-L</th><th>PF</th><th>PA</th><th>Diff</th><th>Exp. wins</th><th>Luck</th></tr>${r.map((t,i)=>`<tr><td class="rank num">${i+1}</td><td class="team">${nm(t)}</td><td>${t.w}-${t.l}${t.t?"-"+t.t:""}</td><td>${f1(t.pf)}</td><td>${f1(t.pa)}</td><td class="${t.pf>=t.pa?"pos":"neg"}">${t.pf>=t.pa?"+":""}${f1(t.pf-t.pa)}</td><td>${t.xw.toFixed(1)}</td><td class="${t.luck>=0?"pos":"neg"}">${t.luck>0?"+":""}${t.luck.toFixed(1)}</td></tr>`).join("")}</table></div>`}
-
+ const sk=t=>{const k=streakOf(t);return k.n?`<span class="stk ${k.c}">${k.c}${k.n}</span>`:"–"};
+ return`<div class="card scroll"><table><tr><th>#</th><th>Team</th><th>W-L</th><th>Strk</th><th>PF</th><th>PA</th><th>Diff</th><th>Exp. wins</th><th>Luck</th></tr>${r.map((t,i)=>`<tr><td class="rank num">${i+1}</td><td class="team">${nm(t)}</td><td>${t.w}-${t.l}${t.t?"-"+t.t:""}</td><td>${sk(t)}</td><td>${f1(t.pf)}</td><td>${f1(t.pa)}</td><td class="${t.pf>=t.pa?"pos":"neg"}">${t.pf>=t.pa?"+":""}${f1(t.pf-t.pa)}</td><td>${t.xw.toFixed(1)}</td><td class="${t.luck>=0?"pos":"neg"}">${t.luck>0?"+":""}${t.luck.toFixed(1)}</td></tr>`).join("")}</table></div>`}
+function whatIf(){const T=S.T,slots=S.L.roster_positions,R={};T.forEach(t=>R[t.id]={t,w:0,l:0,tt:0,pf:0,opt:0});
+ regWeeks().forEach(w=>{const m=S.wk[w-1]||[],g={},mx={};m.forEach(x=>{if(!R[x.roster_id])return;const pp=x.players_points||{},pool=Object.keys(pp).filter(id=>PL[id]).map(id=>({pos:PL[id].position,v:pp[id]})),o=Math.max(lineup(slots,pool,0).tot,x.points||0);mx[x.roster_id]=o;R[x.roster_id].pf+=o;R[x.roster_id].opt+=Math.max(0,o-(x.points||0));if(x.matchup_id!=null)(g[x.matchup_id]??=[]).push(x)});
+  Object.values(g).forEach(p=>{if(p.length!=2)return;const[a,b]=p;if(!(a.points+b.points>0))return;const A=R[a.roster_id],B=R[b.roster_id];if(!A||!B)return;const x=mx[a.roster_id],y=mx[b.roster_id];if(x>y){A.w++;B.l++}else if(x<y){B.w++;A.l++}else{A.tt++;B.tt++}})});
+ const key=r=>r.w+r.tt/2,rows=Object.values(R).sort((a,b)=>key(b)-key(a)||b.pf-a.pf),act=[...T].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf);
+ rows.forEach((r,i)=>{r.rk=i+1;r.ar=act.indexOf(r.t)+1});return rows}
+function drawWhatIf(){const el=$("#wi");if(!el)return;if(!PL){el.innerHTML='<div class="msg">Loading player data…</div>';return}
+ if(S.played.length<1){el.innerHTML='<div class="msg">Needs at least one finished week.</div>';return}
+ const rows=whatIf(),rec=(w,l,t)=>`${w}-${l}${t?"-"+t:""}`,mv=d=>d>0?`<span class="pos">▲ ${d}</span>`:d<0?`<span class="neg">▼ ${-d}</span>`:'<span class="note">–</span>';
+ const gain=[...rows].sort((a,b)=>(b.ar-b.rk)-(a.ar-a.rk))[0];
+ el.innerHTML=`<div class="card scroll"><p class="note">Every team plays its best possible starting lineup each week (from the players on its roster that week), then the whole regular season is replayed head to head. It shows where everyone would have finished with perfect lineups.</p><table><tr><th>#</th><th>Team</th><th>Actual</th><th>Move</th><th>Max rec.</th><th>Actual rec.</th><th>Max PF</th><th>Bench</th></tr>${rows.map(r=>`<tr><td class="rank num">${r.rk}</td><td class="team">${nm(r.t)}</td><td>${r.ar}</td><td>${mv(r.ar-r.rk)}</td><td>${rec(r.w,r.l,r.tt)}</td><td>${rec(r.t.w,r.t.l,r.t.t)}</td><td>${f1(r.pf)}</td><td class="${r.opt>=.05?"neg":""}">${r.opt>=.05?"−"+f1(r.opt):"–"}</td></tr>`).join("")}</table>${gain&&gain.ar-gain.rk>0?`<p class="note" style="margin-top:10px"><b>${esc(gain.t.name)}</b> had the most to regret, moving from ${gain.ar}${["st","nd","rd"][gain.ar-1]||"th"} to ${gain.rk}${["st","nd","rd"][gain.rk-1]||"th"} with perfect lineups.</p>`:""}</div>`}
 function pendFrac(x){const st=(x.starters||[]).filter(id=>id&&id!=="0"),pp=x.players_points||{};return st.length?st.filter(id=>!(pp[id]>0)).length/st.length:1}
 const PJ={};
 async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
