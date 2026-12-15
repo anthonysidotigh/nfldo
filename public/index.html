@@ -741,6 +741,22 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  .scroll table.tt td:nth-child(n+3)::before{font-size:8px!important;margin-bottom:1px!important;letter-spacing:.04em!important;overflow:hidden;text-overflow:ellipsis}
  .scroll table.tt td .stk{min-width:0;padding:1px 6px;font-size:11px}
 }
+
+@media(max-width:700px){
+ .scroll table.tt tr{padding:5px 0 4px!important}
+ .scroll table.tt td:nth-child(1){font-size:14px!important;flex:0 0 20px!important;width:20px!important}
+ .scroll table.tt td:nth-child(2){flex:0 0 calc(100% - 20px)!important;max-width:calc(100% - 20px)!important}
+ .scroll table.tt td:nth-child(2) .who{gap:6px!important}
+ .scroll table.tt td:nth-child(2) .av{width:20px!important;height:20px!important;font-size:10px!important}
+ .scroll table.tt td:nth-child(2) .wt{flex-direction:row!important;align-items:baseline!important;gap:6px!important;min-width:0;overflow:hidden}
+ .scroll table.tt td:nth-child(2) .wt b{font-size:13px!important;flex:0 1 auto;min-width:0}
+ .scroll table.tt td:nth-child(2) .wt small{display:inline!important;font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0;opacity:.8}
+ .scroll table.tt td:nth-child(n+3){padding:2px 3px 0 0!important;font-size:12px!important;line-height:1.15}
+ .scroll table.tt td:nth-child(3){padding-left:20px!important}
+ .scroll table.tt td:nth-child(n+3)::before{font-size:7.5px!important;margin-bottom:0!important}
+ #wi .note{font-size:11px;margin:2px 0 4px}
+}
+ .scroll table.tt td.rank::after,.scroll table.tt td.rank::before{display:none!important;content:none!important}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
