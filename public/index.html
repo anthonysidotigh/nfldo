@@ -695,6 +695,23 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #br .dcn b{font-size:12px!important}
  #br .dcv{font-size:14px!important}
 }
+
+@media(max-width:700px){
+ .scroll table.tt{display:block;table-layout:auto}
+ .scroll table.tt tbody{display:block}
+ .scroll table.tt tr:has(th){display:none}
+ .scroll table.tt tr{display:flex;flex-wrap:wrap;align-items:center;padding:10px 2px 8px;border-bottom:1px solid #ffffff12}
+ .scroll table.tt tr:last-child{border-bottom:0}
+ .scroll table.tt td{display:block;white-space:normal;border:0!important;background:none!important}
+ .scroll table.tt td[data-h]{display:block}
+ .scroll table.tt td:nth-child(1){flex:0 0 28px;width:28px;font-size:18px;padding:0}
+ .scroll table.tt td:nth-child(2){flex:0 0 calc(100% - 28px);max-width:calc(100% - 28px);min-width:0;width:auto;padding:0 0 0 4px;overflow:visible}
+ .scroll table.tt td:nth-child(2) .wt{min-width:0}.scroll table.tt td:nth-child(2) .wt b{white-space:normal;overflow:visible;font-size:14px}
+ .scroll table.tt td:nth-child(2) .wt small{display:block;font-size:11px}
+ .scroll table.tt td:nth-child(2) .chip{margin:0 0 0 6px}
+ .scroll table.tt td:nth-child(n+3){flex:0 0 calc(100%/var(--sc));max-width:calc(100%/var(--sc));box-sizing:border-box;text-align:left;padding:8px 4px 0 2px;font-size:14px;font-weight:700;overflow:visible}
+ .scroll table.tt td:nth-child(n+3)::before{content:attr(data-k);display:block;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#9fb3d9);margin-bottom:2px;white-space:nowrap}
+}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1072,6 +1089,7 @@ function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
  const lab=[...hr.cells].map(c=>c.textContent.trim()),hide=lab.map((x,i)=>i>1&&MHIDE.has(x));
+ if(lab[0]==="#"&&(lab[1]==="Team"||lab[1]==="Manager")&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=5?n:n==6?3:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
  rows.forEach(r=>[...r.cells].forEach((c,i)=>{if(hide[i])c.dataset.h="1"}));
  [...hr.cells].forEach((c,i)=>{const m=lab[i].match(/^If (win|lose)/i);const o={"Playoff odds":"Odds","Expected wins":"xWins","Recent form":"Form","Toilet bowls":"🚽"}[lab[i]];const v=m?"If "+(m[1]=="win"?"W":"L"):o;if(v)c.dataset.s=v});
  [...hr.cells].forEach((c,i)=>{if(/^(🏆|🚽)$/.test(lab[i]))rows.forEach(r=>{if(r.cells[i])r.cells[i].dataset.w="1"})});
