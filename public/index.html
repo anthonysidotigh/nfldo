@@ -647,6 +647,23 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #br .oh{margin:8px 0 0}
  #br .res .big{font-size:22px}
 }
+
+/* bracket: profile-icon style like the power charts */
+#br .ods{display:block!important}
+#br .bt .av{box-shadow:0 0 0 2.5px var(--c,#ffffff30)}
+#br .bt.win .av{box-shadow:0 0 0 2.5px var(--flag),0 0 12px #22d3ee66}
+@media(max-width:800px){
+ #br .bk{grid-template-columns:1fr 1fr .9fr!important}
+ #br .bt:not(.tbd){grid-template-columns:11px 1fr auto;padding:5px 7px}
+ #br .bt:not(.tbd) .who .av{display:inline-grid!important;width:32px;height:32px}
+ #br .bt:not(.tbd) .wt{display:none}
+ #br .bt .sc{font-size:15px}
+ #br .res .who .av{display:inline-grid!important;width:44px;height:44px;box-shadow:0 0 0 3px var(--flag)}
+ #br .res.loser .who .av{box-shadow:0 0 0 3px #ff9db0}
+ #br .res .wt b{font-size:12px}#br .res .who{flex-direction:column;gap:4px;align-items:center}#br .res .wt{align-items:center}
+ #br .dca{display:none}#br .dct{height:32px}#br .dcm{width:26px;height:26px;margin:-13px 0 0 -13px}
+ #br .oh{margin:6px 0 2px}
+}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1117,7 +1134,8 @@ function playBracket(top,low){const g1=bGame(top[0],top[3]),g2=bGame(top[1],top[
 function bPick(a,b){const w=a.mu>=b.mu?a:b;return{a,b,sa:a.mu,sb:b.mu,w,l:w===a?b:a}}
 function predictBracket(top,low){const g1=bPick(top[0],top[3]),g2=bPick(top[1],top[2]),fin=bPick(g1.w,g2.w),p1=bPick(low[0],low[3]),p2=bPick(low[1],low[2]),pf=bPick(p1.l,p2.l);return{g1,g2,fin,p1,p2,pf,champ:fin.w,loser:pf.l}}
 const wp=(a,b)=>cdf((a.mu-b.mu)/(Math.sqrt(a.sg*a.sg+b.sg*b.sg)||1));
-const bRow=(t,p)=>`<div class="bt"><span class="sd">${t.seed}</span>${nm(t)}<span class="sc">${p==null?"":Math.round(p*100)+"%"}</span></div>`;
+const bcol=t=>TRC[S.T.indexOf(t)%TRC.length],btip=t=>esc(`<b>${esc(t.name)}</b>Seed ${t.seed}${t.mgr&&t.mgr!==t.name?" · "+esc(t.mgr):""}`);
+const bRow=(t,p)=>`<div class="bt" style="--c:${bcol(t)}" data-tip="${btip(t)}"><span class="sd">${t.seed}</span>${nm(t)}<span class="sc">${p==null?"":Math.round(p*100)+"%"}</span></div>`;
 const bPh=x=>`<div class="bt tbd"><span class="sd"></span><span class="wt"><small>${x}</small></span><span class="sc"></span></div>`;
 const bCard=(id,t,a,b)=>`<div class="bg" id="${id}"><div class="bgt">${t}</div>${a}${b}</div>`;
 function drawBracket(){if(S.L.status==="complete")return drawActualBracket();if(BR.busy)return;const el=$("#br");if(!el)return;
@@ -1126,7 +1144,7 @@ function drawBracket(){if(S.L.status==="complete")return drawActualBracket();if(
  const top=T.slice(0,4),low=T.slice(4,8),N=20000,ch={},lo={};T.forEach(t=>{ch[t.id]=0;lo[t.id]=0});
  BR.key=stateKey();seedRng(hash(BR.key+"b"));
  for(let i=0;i<N;i++){const r=playBracket(top,low);ch[r.champ.id]++;lo[r.loser.id]++}
- const odds=(arr,m)=>arr.slice().sort((a,b)=>m[b.id]-m[a.id]).map(t=>`<div class="or">${nm(t)}<div class="bar"><i style="width:${m[t.id]/N*100}%"></i></div><b>${(m[t.id]/N*100).toFixed(1)}%</b></div>`).join("");
+ const odds=(arr,m)=>{const R=arr.slice().sort((a,b)=>m[b.id]-m[a.id]),mx=Math.max(10,Math.ceil(Math.max(...R.map(t=>m[t.id]/N*100))/10)*10);return dotChart(R.map(t=>({t,v:m[t.id]/N*100,col:"#fff",tip:`<b>${esc(t.name)}</b>Seed ${t.seed} · ${(m[t.id]/N*100).toFixed(1)}%`})),{min:0,max:mx,zero:0,fmt:v=>v.toFixed(1)+"%",ticks:[0,mx/2,mx],tf:v=>v+"%"})};
  const g=(id,t,a,b)=>bCard(id,t,bRow(a,wp(a,b)),bRow(b,wp(b,a)));
  BR.top=top;BR.low=low;
  BR.po=`<div class="bk"><div class="bc"><div class="bh">Semifinals</div>${g("g1","1 vs 4",top[0],top[3])}${g("g2","2 vs 3",top[1],top[2])}</div><div class="bc"><div class="bh">Final</div>${bCard("fin","Championship",bPh("Winner of 1 vs 4"),bPh("Winner of 2 vs 3"))}</div><div class="bc"><div class="bh">Champion</div><div class="res" id="champ"><div class="big">🏆</div><div class="lab">To be decided</div></div></div></div><h4 class="oh">Title odds</h4><div class="ods">${odds(top,ch)}</div>`;
@@ -1137,7 +1155,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 const count=(el,to,ms)=>new Promise(res=>{if(RM){el.textContent=to.toFixed(2);return res()}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);el.textContent=(to*(1-Math.pow(1-k,3))).toFixed(2);k<1?requestAnimationFrame(f):res()})(t0)});
 async function revealGame(id,g){const r=$("#"+id).querySelectorAll(".bt");await Promise.all([count(r[0].querySelector(".sc"),g.sa,1100),count(r[1].querySelector(".sc"),g.sb,1100)]);
  const a=g.w===g.a?0:1;r[a].classList.add("win");r[1-a].classList.add("lose");await wait(700)}
-const fillRow=(row,t)=>{row.className="bt in";row.innerHTML=`<span class="sd">${t.seed}</span>${nm(t)}<span class="sc"></span>`};
+const fillRow=(row,t)=>{row.className="bt in";row.style.setProperty("--c",bcol(t));row.dataset.tip=btip(t);row.innerHTML=`<span class="sd">${t.seed}</span>${nm(t)}<span class="sc"></span>`};
 function crown(id,emoji,label,t,cls){const el=$("#"+id);el.className="res "+cls;el.innerHTML=`<div class="big">${emoji}</div><div class="lab">${label}</div>${nm(t)}`}
 function confetti(host){if(RM)return;const c=["#2de2e6","#3b7bff","#8fd0ff","#ffffff"];for(let i=0;i<32;i++){const s=document.createElement("i");s.className="cf";s.style.cssText=`left:${Math.random()*100}%;background:${c[i%4]};animation-delay:${Math.random()*.6}s;--dx:${(Math.random()-.5)*120}px`;host.appendChild(s);setTimeout(()=>s.remove(),3300)}}
 async function runSim(){if(BR.busy)return;BR.busy=true;const btn=$("#simBtn"),msg=$("#bkmsg");btn.disabled=true;btn.textContent="Simulating…";msg.textContent="";
