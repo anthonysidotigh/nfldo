@@ -801,6 +801,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .sbc .sbu b{color:#ffe3a3!important}
 .sbc .sbu span{color:#8fa3cc}
 @media(max-width:700px){.sbc{margin:0 0 14px!important;padding:8px 8px 9px!important}.sbc .sbt b{font-size:12px}}
+@media(max-width:700px){#wi .scroll th{letter-spacing:0!important;padding:6px 2px!important;font-size:8.5px!important;text-overflow:clip!important}#wi .scroll th:nth-child(n+3),#wi .scroll td:nth-child(n+3){padding-right:5px!important}}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -1172,11 +1173,11 @@ function drawMatchups(){$("#mu").innerHTML=matchups();const w=$("#wsel");if(w)w.
 const MHIDE=new Set(["PA","Exp. wins","Lineup pts","Proj. wins","Seasons","Playoffs"]);
 function labelTables(root){(root||document).querySelectorAll("table:not([data-l])").forEach(t=>{t.dataset.l="1";const rows=[...t.rows],hr=rows.find(r=>r.querySelector("th"));if(!hr)return;
  const lab=[...hr.cells].map(c=>c.textContent.trim()),hide=lab.map((x,i)=>i>1&&MHIDE.has(x));
- if(lab[0]==="#"&&(lab[1]==="Team"||lab[1]==="Manager")&&lab.length>3){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
+ if(false){const n=lab.length-2;t.classList.add("tt");t.style.setProperty("--sc",n<=7?n:4);rows.forEach(r=>{if(r.querySelector("th"))return;[...r.cells].forEach((c,i)=>{if(i>1)c.dataset.k=lab[i]})})}
  rows.forEach(r=>[...r.cells].forEach((c,i)=>{if(hide[i])c.dataset.h="1"}));
  [...hr.cells].forEach((c,i)=>{const m=lab[i].match(/^If (win|lose)/i);const o={"Playoff odds":"Odds","Expected wins":"xWins","Recent form":"Form","Toilet bowls":"🚽"}[lab[i]];const v=m?"If "+(m[1]=="win"?"W":"L"):o;if(v)c.dataset.s=v});
  [...hr.cells].forEach((c,i)=>{if(/^(🏆|🚽)$/.test(lab[i]))rows.forEach(r=>{if(r.cells[i])r.cells[i].dataset.w="1"})});
- const vis=lab.length-2-hide.filter(Boolean).length;t.style.setProperty("--tw",vis>=5?"31%":"37%")})}
+ const vis=lab.length-2-hide.filter(Boolean).length;t.style.setProperty("--tw",vis>=5?"31%":"40%")})}
 new MutationObserver(()=>labelTables(app)).observe(app,{childList:true,subtree:true});
 /* Super Bowl LXI countdown: kickoff 6:30pm ET Sun 14 Feb 2027 = 23:30 UTC = 10:30am Melbourne Mon 15 Feb */
 (()=>{const T=new Date(Date.UTC(2027,1,14,23,30,0)),box=document.querySelector("#sbu");if(!box)return;
@@ -1732,7 +1733,7 @@ function drawWhatIf(){const el=$("#wi");if(!el)return;if(!PL){el.innerHTML='<div
  if(S.played.length<1){el.innerHTML='<div class="msg">Needs at least one finished week.</div>';return}
  const rows=whatIf(),rec=(w,l,t)=>`${w}-${l}${t?"-"+t:""}`,mv=d=>d>0?`<span class="pos">▲ ${d}</span>`:d<0?`<span class="neg">▼ ${-d}</span>`:'<span class="note">–</span>';
  const gain=[...rows].sort((a,b)=>(b.ar-b.rk)-(a.ar-a.rk))[0];
- el.innerHTML=`<div class="card scroll"><p class="note">Every team plays its best possible starting lineup each week (from the players on its roster that week), then the whole regular season is replayed head to head. It shows where everyone would have finished with perfect lineups.</p><table><tr><th>#</th><th>Team</th><th>Finish</th><th>Move</th><th>Max rec.</th><th>Record</th><th>Max PF</th><th>Bench</th></tr>${rows.map(r=>`<tr><td class="rank num">${r.rk}</td><td class="team">${nm(r.t)}</td><td>${r.ar}</td><td>${mv(r.ar-r.rk)}</td><td>${rec(r.w,r.l,r.tt)}</td><td>${rec(r.t.w,r.t.l,r.t.t)}</td><td>${f1(r.pf)}</td><td class="${r.opt>=.05?"neg":""}">${r.opt>=.05?"−"+f1(r.opt):"–"}</td></tr>`).join("")}</table>${gain&&gain.ar-gain.rk>0?`<p class="note" style="margin-top:10px"><b>${esc(gain.t.name)}</b> had the most to regret, moving from ${gain.ar}${["st","nd","rd"][gain.ar-1]||"th"} to ${gain.rk}${["st","nd","rd"][gain.rk-1]||"th"} with perfect lineups.</p>`:""}</div>`}
+ el.innerHTML=`<div class="card scroll"><p class="note">Every team plays its best possible starting lineup each week (from the players on its roster that week), then the whole regular season is replayed head to head. It shows where everyone would have finished with perfect lineups.</p><table><tr><th>#</th><th>Team</th><th>Move</th><th>Max W-L</th><th>Max PF</th><th>Bench</th></tr>${rows.map(r=>`<tr><td class="rank num">${r.rk}</td><td class="team">${nm(r.t)}</td><td>${mv(r.ar-r.rk)}</td><td>${rec(r.w,r.l,r.tt)}</td><td>${f1(r.pf)}</td><td class="${r.opt>=.05?"neg":""}">${r.opt>=.05?"−"+f1(r.opt):"–"}</td></tr>`).join("")}</table>${gain&&gain.ar-gain.rk>0?`<p class="note" style="margin-top:10px"><b>${esc(gain.t.name)}</b> had the most to regret, moving from ${gain.ar}${["st","nd","rd"][gain.ar-1]||"th"} to ${gain.rk}${["st","nd","rd"][gain.rk-1]||"th"} with perfect lineups.</p>`:""}</div>`}
 function pendFrac(x){const st=(x.starters||[]).filter(id=>id&&id!=="0"),pp=x.players_points||{};return st.length?st.filter(id=>!(pp[id]>0)).length/st.length:1}
 const PJ={};
 async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
