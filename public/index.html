@@ -782,6 +782,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  .awb .aw .atm .wt small,.awb .aw .atm .chip{display:none!important}
  .awb .awh b{font-size:18px!important}.awb{margin:10px 0 16px!important}
 }
+
+.awl{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--mute)}
+@media(max-width:700px){.awb .awl{font-size:10.5px;line-height:1.3;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
@@ -966,7 +969,7 @@ function drawSnapshot(){const el=$("#sn");if(!el)return;const T=S.T,hasR=S.playe
  const big=done||!S.live?esc(S.L.season):"WEEK "+S.state.week;
  el.innerHTML=`<div class="hero"><div class="hl2"><div class="kick">${done?"Season complete":"Right now"}</div><div class="hbig">${big}</div><div class="hsub">${esc(S.L.name)}</div><div class="hchips"><span class="chip2">${T.length} teams</span>${hasR?`<span class="chip2">${S.played.length} week${S.played.length==1?"":"s"} played</span>`:""}${S.live?'<span class="chip2 live"><i class="pulse"></i>In season</span>':""}</div></div>${tiles?`<div class="tiles">${tiles}</div>`:""}</div>${awStrip()}`}
 function awStrip(){if(S.L.status==="complete")return"";const w=S.played[S.played.length-1],D=w&&awardsFor(w);if(!D)return"";
- return`<div class="awb"><div class="awh"><b>Week ${w} awards</b></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div></div>`).join("")}</div></div>`}
+ return`<div class="awb"><div class="awh"><b>Week ${w} awards</b></div><div class="awr">${[...D.G,...D.X].map(a=>`<div class="aw ${a.cls}"><div class="awt">${a.e} ${a.h}</div>${a.pid?`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc((PL[a.pid].first_name||"")[0]||"")}. ${esc(PL[a.pid].last_name||"")}</b><small>${a.big}</small></span></div>`:`<div class="awbig">${a.big}</div>`}<div class="atm">${nm(a.team)}</div><p class="awl">${a.line}</p></div>`).join("")}</div></div>`}
 async function renderPage(){const L0=S.L;
  const isCur=String(S.L.season)===String(S.state.season);$("#feed").hidden=!isCur;$(".layout").classList.toggle("noaside",!isCur);
  const done=S.L.status==="complete";if(done&&S.played.length)S.cur=S.played[S.played.length-1];
@@ -1068,7 +1071,8 @@ function awardsFor(w){if(!PL||!S.played.includes(w))return null;
  if(bb&&bb.left>0)X.push(A("s","🪑","Bench blunder",f1(bb.left)+" pts",bb.x,bb.bst&&bb.bst.p>0?`${esc(pn(bb.bst.id))} dropped ${f1(bb.bst.p)} on the bench. The right answer was right there.`:"Left on the bench compared with the best possible lineup.",bb.bst&&bb.bst.p>0?bb.bst.id:null));
  const dud=hi(pl.filter(e=>!["K","DEF"].includes(PL[e.id].position)),e=>-e.p);if(dud)X.push(A("s","🧊","Dud of the week",f1(dud.p)+" pts",dud.x,`${esc(pn(dud.id))} was started and delivered almost nothing.`,dud.id));
  if(bu&&bu.d<0)X.push(A("s","📉","Bust",f1(bu.d),bu.x,R(["Below their season average. The wheels came off.","A week to forget, and quite possibly to delete from the record."],w+bu.x.roster_id)));
- return{G,X}}
+ const XP=["Bad beat","Bench blunder","Dud of the week","Bust","Daylight robbery","Nail-biter"];X.sort((a,b)=>XP.indexOf(a.h)-XP.indexOf(b.h));
+ return{G:G.slice(0,4),X:X.slice(0,4)}}
 function awardWho(a){const t=a.team;if(a.pid){const q=PL[a.pid]||{};return`<div class="apl">${photo(a.pid)}<span class="wt"><b>${esc(((q.first_name||"")+" "+(q.last_name||"")).trim())}</b><small>${esc(q.position||"")}${q.team?" · "+esc(q.team):""}</small></span></div><div class="hw atm">${nm(t)}</div>`}return`<div class="hw">${nm(t)}</div>`}
 function awCard(a){return`<div class="card hc ${a.cls}"><div class="ht"><span class="he">${a.e}</span><h3>${a.h}</h3></div><div class="hb">${a.big}</div>${awardWho(a)}<p class="hl">${a.line}</p></div>`}
 function drawAwards(){const el=$("#wa");if(!el)return;const w=S.played.includes(S.cur)?S.cur:S.played[S.played.length-1];
