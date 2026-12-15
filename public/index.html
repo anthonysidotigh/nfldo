@@ -809,9 +809,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  .scroll table.rvm th:first-child,.scroll table.rvm td:first-child{width:30px!important}
  .scroll table.rvm th:last-child,.scroll table.rvm td:last-child{width:48px!important;padding-right:2px!important}
  .scroll table.rvm .rvh0{font-size:0!important}
- .rvm .rvn span{display:none!important}.rvm .rvn{justify-content:center}
+ .rvm .rvn span:not(.av){display:none!important}.rvm .rvn{justify-content:center}
  .rvm .rvn .av,.rvm .rvhc .av{width:22px!important;height:22px!important;font-size:10px!important}
- .rvm .rvpl{min-width:0!important;display:block;padding:2px 0!important;margin:0 1px;font-size:11px!important}
+ .rvm .rvpl{min-width:0!important;display:block;padding:1px 0!important;margin:0 3px;font-size:10px!important}
  .rvm .rvtot b{font-size:11px!important}
  .rvm thead th{font-size:8px!important}
  .rvm .rvr{min-width:0!important}
@@ -837,6 +837,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  .scroll table.at1 th:nth-child(10),.scroll table.at1 td:nth-child(10){width:22px!important;padding-right:4px!important}
 }
 @media(max-width:700px){.scroll table.at1 td:nth-child(5),.scroll table.at1 td:nth-child(6),.scroll table.at1 td:nth-child(7){font-size:9px!important;letter-spacing:-.04em!important}}
+@media(max-width:700px){.scroll table.at1 th[data-s]{font-size:0!important}.scroll table.at1 th[data-s]::after{font-size:8px!important}}
 </style>
 </head>
 <body><a class="skip" href="#app">Skip to content</a>
