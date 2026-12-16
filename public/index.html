@@ -791,7 +791,11 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .rotw{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid #ffb45466;background:linear-gradient(135deg,#ffb45418,#ff7a5a10)}
 .rotw .rwb{font:700 11px Barlow;letter-spacing:.12em;text-transform:uppercase;color:#ffb454}
 .rotw b{font:700 20px "Barlow Condensed"}.rotw small{font-size:12.5px;color:#cfe0ff}
-.mc.hot{border-color:#ffb45477!important;box-shadow:0 0 0 1px #ffb4553a,0 8px 24px #ff7a5a1f}
+.card.mc.po-w{border:2px solid #f5c542!important;box-shadow:0 0 0 1px #f5c54255,0 8px 24px #f5c54222}
+.card.mc.po-l{border:2px solid #9a6a3c!important;box-shadow:0 0 0 1px #9a6a3c55,0 8px 24px #9a6a3c22}
+.po-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#a3b8df}
+.po-w .po-tag{color:#f5c542}.po-l .po-tag{color:#c58a52}
+.mc.hot:not(.po-w):not(.po-l){border-color:#ffb45477!important;box-shadow:0 0 0 1px #ffb4553a,0 8px 24px #ff7a5a1f}
 
 /* Super Bowl countdown: its own dark gold-trimmed panel, distinct from the header */
 .sbc{background:linear-gradient(180deg,#070e24,#0a1330)!important;border:1px solid #ffb4545c!important;border-radius:14px;padding:9px 12px 10px!important;box-shadow:0 0 0 1px #00000040,0 6px 18px #00000050,inset 0 1px 0 #ffb4541f}
@@ -877,7 +881,7 @@ async function loadLeague(l){busy("Crunching "+esc(l.name)+"…");
   T.forEach(t=>{let aw=0,g=0;t.sc.forEach(s=>{T.forEach(o=>{if(o===t)return;const os=o.sc.find(z=>z.wk===s.wk);if(os){g++;if(s.p>os.p)aw+=1;else if(s.p===os.p)aw+=.5}})});
    t.ap=g?aw/g:0;const gp=t.w+t.l+t.t;t.xw=t.ap*gp;t.luck=t.w+t.t/2-t.xw;t.gp=gp;t.avg=avg(t.sc.map(s=>s.p));t.sd=sd(t.sc.map(s=>s.p));t.form=avg(t.sc.slice(-3).map(s=>s.p))});
   const mx=k=>Math.max(...T.map(t=>t[k])),mn=k=>Math.min(...T.map(t=>t[k])),nz=(v,k)=>mx(k)===mn(k)?.5:(v-mn(k))/(mx(k)-mn(k));
-  S.L=l;S.txm=undefined;S.txl=false;S.T=T;S.by=by;S.wk=wk;S.played=played;S.cur=Math.min(st.week,wk.length)||1;S.state=st;S.pw=pw;S.dstate="loading";S.pmode=undefined;renderPage();
+  S.L=l;S.pwk=undefined;S.bkt=undefined;S.txm=undefined;S.txl=false;S.T=T;S.by=by;S.wk=wk;S.played=played;S.cur=(live&&+l.settings.playoff_week_start>0&&st.week>=+l.settings.playoff_week_start)?Math.min(st.week,18):(Math.min(st.week,wk.length)||1);S.state=st;S.pw=pw;S.dstate="loading";S.pmode=undefined;renderPage();
  }catch(err){busy("Couldn’t load that league: "+esc(err.message))}}
 
 const LV={events:[],prev:{},lead:{},seen:new Set(),ready:false,week:null,updated:0,timer:null,tick:null,espn:null,games:new Set(),pseen:new Set(),liveIds:new Set(),filter:"game",err:0,eok:0,pd:{},dq:{},tab:"all",unread:{},pairs:null,mk:{},n:0,busyS:false,busyE:false,fw:null,cw:null,W:{},loaded:false,loading:false,limit:60,gs:{}};
@@ -1035,7 +1039,7 @@ async function renderPage(){const L0=S.L;
   hall=P("hall","Hall of fame","Hall of fame &amp; shame",'<details class="card trdet" style="padding:12px 14px"><summary><b>Expand</b> <span class="note">· 18 awards of fame and 18 of shame · updates after every matchweek</span></summary><div id="hf" style="margin-top:10px"><div class="msg">Loading…</div></div></details>',"The banter");
  const psw=+((S.L.settings||{}).playoff_week_start)||0,regOver=done||(psw>0&&S.played.filter(w=>w<psw).length>=psw-1),tabs=regOver?[["st","Standings"],["pw","Power rankings"],["lk","Luck index"],["wi","What could’ve been"],["tr","Trends"]]:[["st","Standings"],["pw","Power rankings"],["ol","Playoff odds"],["lk","Luck index"],["wi","What could’ve been"],["tr","Trends"]];
  const tb=P("tables","Tables","League tables",`<div class="years tabs" id="tt" role="tablist" aria-label="Tables">${tabs.map(([k,n],i)=>`<button type="button" role="tab" data-t="${k}" aria-pressed="${i==0}">${n}</button>`).join("")}</div><div id="p-st">${standings()}</div><div id="pw" hidden></div>${regOver?"":'<div id="ol" hidden><div class="msg">Running 20,000 season simulations…</div></div>'}<div id="lk" hidden>${luckIndex()}</div><div id="wi" hidden><div class="msg">Loading…</div></div><div id="tr" hidden></div>`,"League race");
- const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),order=[mu,tb,br,dr,trd,hall].filter(Boolean);
+ const aw=P("awards","Weekly awards","Weekly awards",'<div id="wa"></div>',"Week by week"),inPO=!done&&psw>0&&S.state&&String(S.L.season)===String(S.state.season)&&+S.state.week>=psw,order=[mu,tb,inPO?null:br,dr,trd,hall].filter(Boolean);
  app.innerHTML='<div id="rc"></div><div id="sn"></div>'+order.map(x=>x.html).join("");
  $("#tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;NFS.set({tt:b.dataset.t});$("#tt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["st","pw","ol","lk","wi","tr"].forEach(k=>{const el=$(k=="st"?"#p-st":"#"+k);if(el)el.hidden=k!==b.dataset.t})};
  $("#jump").innerHTML=order.map(x=>`<a class="tab" href="#${x.id}">${x.nav}</a>`).join("");
@@ -1043,7 +1047,7 @@ async function renderPage(){const L0=S.L;
  loadSeasonTrades(L0);if(isCur)loadDraftBoard(L0);
  startLive();drawSnapshot();drawPower();drawWhatIf();drawMatchups();drawTrends();loadDraft().then(drawPower);
  try{await players();drawPower();drawWhatIf();drawSnapshot();drawHall();drawMatchups();if(S.L===L0){buildIdx();startEspn()}drawFeed()}catch(e){}
- if(!done)setTimeout(()=>{drawOutlook();drawBracket()},0)}
+ if(!done&&!inPO)setTimeout(()=>{drawOutlook();drawBracket()},0)}
 const TQUIET=["Not a single trade. The trade button is gathering dust and so is everyone’s imagination.","Zero trades. The group chat was apparently just for memes.","Nobody traded all season. A league of hoarders.","No trades. Everyone thought they were already winning the trade.","Crickets. Not one manager could be bothered to send an offer."];
 
 
@@ -1723,8 +1727,14 @@ function fillH2H(){const els=document.querySelectorAll("#mu .mh");if(!els.length
  const mu=$("#mu");if(mu){mu.querySelectorAll(".rotw").forEach(x=>x.remove());mu.querySelectorAll(".mc.hot").forEach(x=>x.classList.remove("hot"))}
  if(best&&mu&&els.length>1){const card=best.el.closest(".mc");if(card)card.classList.add("hot");const fx=mu.querySelector(".fx");
   if(fx)fx.insertAdjacentHTML("beforebegin",`<div class="rotw"><span class="rwb">🔥 Rivalry of the week</span><b>${esc(best.A.name)} vs ${esc(best.B.name)}</b><small>${esc(best.H.lab)} · ${esc(best.H.line)}</small></div>`)}}
-function matchups(){const w=S.cur,m=S.wk[w-1]||[],g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
- const sel=`<select id="wsel" aria-label="Week" style="margin-bottom:10px">${S.wk.map((_,i)=>`<option value="${i+1}" ${i+1==w?"selected":""}>Week ${i+1}${i+1==S.state.week&&String(S.L.season)===String(S.state.season)&&S.L.status!=="complete"?" (current)":""}</option>`).join("")}</select>`;
+function matchups(){const w=S.cur,psw0=+((S.L.settings||{}).playoff_week_start)||0,liveS=!!S.state&&String(S.L.season)===String(S.state.season)&&S.L.status!=="complete",maxW=liveS&&psw0&&+S.state.week>=psw0?Math.min(+S.state.week,18):S.wk.length;
+ if(w>S.wk.length&&!(S.pwk&&S.pwk[w])){S.pwk??={};S.pwk[w]=null;const L=S.L;get(`/league/${L.league_id}/matchups/${w}`).catch(()=>[]).then(d=>{if(S.L!==L)return;S.pwk[w]=d||[];if($("#mu"))drawMatchups()})}
+ const m=S.wk[w-1]||(S.pwk&&S.pwk[w])||[],g={};m.forEach(x=>(g[x.matchup_id]??=[]).push(x));
+ const sel=`<select id="wsel" aria-label="Week" style="margin-bottom:10px">${Array.from({length:maxW},(_,i)=>`<option value="${i+1}" ${i+1==w?"selected":""}>Week ${i+1}${i+1==S.state.week&&String(S.L.season)===String(S.state.season)&&S.L.status!=="complete"?" (current)":""}</option>`).join("")}</select>`;
+ const psw=+((S.L.settings||{}).playoff_week_start)||0,rnd=psw&&w>=psw?w-psw+1:0;
+ if(rnd&&!S.bkt){S.bkt="loading";const L=S.L;Promise.all([get(`/league/${L.league_id}/winners_bracket`).catch(()=>[]),get(`/league/${L.league_id}/losers_bracket`).catch(()=>[])]).then(([a,b])=>{if(S.L!==L)return;S.bkt={w:a||[],l:b||[]};if($("#mu"))drawMatchups()})}
+ const BK=rnd&&S.bkt&&S.bkt!=="loading"?S.bkt:null,RM=BK?Math.max(0,...[...BK.w,...BK.l].map(x=>x.r)):0,
+  kindOf=(a,b)=>{if(!BK)return null;for(const k of["w","l"]){const g=BK[k].find(x=>x.r==rnd&&x.t1!=null&&x.t2!=null&&((x.t1==a&&x.t2==b)||(x.t1==b&&x.t2==a)));if(g){const last=rnd==RM;return{k,p:g.p,hot:!last||g.p==1,last}}}return null};
  const fin=S.played.includes(w),showP=!fin,key=S.L.league_id+":"+w,P=showP?PJ[key]:null;if(showP&&!P)loadProj(w);
  const ok=!!P&&P.state==="ok",pairs=Object.values(g).filter(p=>p.length==2);
  const note=!showP?"":ok?"Projections are Sleeper’s own player projections, scored with your league’s settings. A starter whose game is over counts his actual points. Sleeper’s win percentage isn’t available outside the app, so it isn’t shown here.":(!P||P.state==="loading")?"Loading Sleeper’s projections…":"Sleeper’s projections couldn’t be loaded right now, so no projection is shown.";
@@ -1733,7 +1743,7 @@ function matchups(){const w=S.cur,m=S.wk[w-1]||[],g={};m.forEach(x=>(g[x.matchup
   over=(x,o)=>fin||(liveWk&&!!PL&&Object.keys(LV.gs).length>0&&sideDone(x)&&sideDone(o)&&Object.values(LV.gs).some(v=>v==="post"));
  const row=(x,t,k,other)=>{const fn=over(x,other);const p=ok?sleeperTeamProj(x,t,P):null,started=x.points>0,big=showP&&!started&&p!=null?p:x.points;
   const wonIt=fn&&x.points>other.points;return`<div class="mr c${k}">${nm(t)}${wonIt?'<span class="tro" title="Won the matchup" aria-label="Winner">🏆</span>':""}<span class="pt"><span class="num${fn&&x.points>other.points?" win":""}${showP&&!started&&p!=null?" pj":""}">${f1(big)}</span>${p!=null?`<small>${started?"proj "+f1(p):"projected"}</small>`:""}</span></div>`};
- return sel+(note?`<p class="note">${note}</p>`:"")+`<div class="fx" style="--cd:${cols(pairs.length,2)}">${pairs.map(([a,b])=>`<div class="card mc">${row(a,S.by[a.roster_id],0,b)}${row(b,S.by[b.roster_id],1,a)}<div class="mh" data-a="${a.roster_id}" data-b="${b.roster_id}"></div></div>`).join("")||'<div class="msg">No matchups for this week.</div>'}</div>`}
+ return sel+(note?`<p class="note">${note}</p>`:"")+`<div class="fx" style="--cd:${cols(pairs.length,2)}">${rnd&&BK?`<p class="note po-note">Playoffs · ${RM&&rnd==RM?"Final round":"Round "+rnd+(RM?" of "+RM:"")}</p>`:""}${pairs.map(([a,b])=>{const K=kindOf(a.roster_id,b.roster_id),tag=K&&K.hot?(K.k=="w"?(K.last?"🏆 Championship":"🏆 Championship · Round "+rnd):(K.last?"🚽 Poo bowl final":"🚽 Poo bowl · Round "+rnd)):K&&K.last?(K.p?ord(K.p+(K.k=="l"?4:0))+" place game":"Consolation"):"";return`<div class="card mc${K&&K.hot?(K.k=="w"?" po-w":" po-l"):K?" po-n":""}">${tag?`<div class="po-tag">${tag}</div>`:""}${row(a,S.by[a.roster_id],0,b)}${row(b,S.by[b.roster_id],1,a)}<div class="mh" data-a="${a.roster_id}" data-b="${b.roster_id}"></div></div>`}).join("")||'<div class="msg">No matchups for this week.</div>'}</div>`}
 /* ===== Shared dot/lollipop chart ===== */
 function dotChart(rows,o){const min=o.min,max=o.max,z=o.zero==null?min:o.zero,P=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100)),zp=P(z);
  const ticks=(o.ticks||[]).map(v=>`<span class="dcx" style="left:${P(v)}%">${o.tf?o.tf(v):v}</span>`).join("");
